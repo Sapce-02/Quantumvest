@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuantumVest — Global Markets, Simplified</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    @keyframes qv-blink { 0%,100%{opacity:1;} 50%{opacity:.3;} }
+    @keyframes qv-card-up {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .landing-topbar .topbar-inner { height: 64px; }
+    .drawer-link.login-link { color: var(--soft-white); font-weight: 700; }
+    .drawer-cta-wrap { margin-top: 8px; }
+
+    .hero { padding: 38px 0 30px; position: relative; overflow: hidden; }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -200px; right: -140px;
+      width: 460px; height: 460px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(219, 255, 0, 0.13), rgba(219, 255, 0, 0) 70%);
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+    @media (min-width: 900px) {
+      .hero-grid { grid-template-columns: 1.02fr 0.98fr; gap: 46px; }
+    }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: 999px;
+      background: rgba(219, 255, 0, 0.10);
+      border: 1px solid rgba(219, 255, 0, 0.32);
+      color: var(--accent);
+      font-size: 0.74rem; font-weight: 800;
+      letter-spacing: 0.4px; margin-bottom: 16px;
+      text-transform: uppercase;
+    }
+    .hero-badge::before {
+      content: ''; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent); animation: qv-blink 1.8s infinite;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 7.6vw, 2.85rem);
+      line-height: 1.08; font-weight: 900; letter-spacing: -0.9px;
+      margin-bottom: 16px; color: var(--soft-white);
+    }
+    .hero h1 .accent { color: var(--accent); }
+
+    .hero-sub {
+      color: var(--text-muted); font-size: 1rem; line-height: 1.62;
+      margin-bottom: 24px; max-width: 520px;
+    }
+
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
+    .hero-actions .btn { width: auto; min-width: 155px; }
+
+    .hero-trust {
+      display: flex; flex-wrap: wrap; gap: 12px 18px;
+      font-size: 0.78rem; color: var(--text-muted);
+    }
+    .hero-trust span { display: inline-flex; align-items: center; gap: 6px; }
+    .hero-trust svg { width: 14px; height: 14px; stroke: var(--accent); stroke-width: 2.5; fill: none; }
+
+    .chart-preview {
+      background: linear-gradient(160deg, #16354C 0%, #0F2A3E 100%);
+      border: 1px solid rgba(219, 255, 0, 0.18);
+      border-radius: 20px; padding: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      position: relative; overflow: hidden;
+    }
+    .chart-preview::before {
+      content: '';
+      position: absolute; top: -70px; right: -70px;
+      width: 200px; height: 200px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(219, 255, 0, 0.15), rgba(219, 255, 0, 0) 70%);
+      pointer-events: none;
+    }
+    .chart-head {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 10px; margin-bottom: 12px; position: relative; z-index: 1;
+    }
+    .chart-pair { font-size: 0.96rem; font-weight: 800; color: var(--soft-white); }
+    .chart-sub { font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+
+    .live-pill {
+      font-size: 0.62rem; font-weight: 800; color: var(--accent);
+      background: rgba(219, 255, 0, 0.12);
+      border: 1px solid rgba(219, 255, 0, 0.3);
+      padding: 4px 9px; border-radius: 20px;
+      display: inline-flex; align-items: center; gap: 5px;
+      letter-spacing: 0.5px; white-space: nowrap;
+    }
+    .live-pill::before {
+      content: ''; width: 5px; height: 5px; border-radius: 50%;
+      background: var(--accent); animation: qv-blink 1.8s infinite;
+    }
+
+    .chart-wrap {
+      background: #0B1F2F; border: 1px solid rgba(241, 250, 252, 0.05);
+      border-radius: 12px; padding: 8px; position: relative; z-index: 1;
+    }
+    #heroChart { width: 100%; height: 190px; display: block; }
+    @media (min-width: 900px) { #heroChart { height: 230px; } }
+
+    .chart-legend {
+      display: flex; align-items: center; gap: 14px; margin-top: 10px;
+      font-size: 0.68rem; color: var(--text-muted);
+      position: relative; z-index: 1; flex-wrap: wrap;
+    }
+    .chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+    .dot.up { background: var(--accent); }
+    .dot.down { background: var(--danger); }
+    .chart-note { margin-left: auto; color: #6F8A9B; }
+
+    .stats-section { padding: 8px 0 38px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (min-width: 768px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+    .stat-card {
+      background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 14px; padding: 18px 16px; position: relative; overflow: hidden;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+    .stat-card:hover { border-color: rgba(219, 255, 0, 0.35); transform: translateY(-2px); }
+    .stat-card::after {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--accent), rgba(219, 255, 0, 0));
+    }
+    .stat-num { font-size: 1.6rem; font-weight: 900; color: var(--accent); line-height: 1; letter-spacing: -0.5px; }
+    .stat-lbl {
+      font-size: 0.7rem; color: var(--text-muted); font-weight: 700;
+      margin-top: 7px; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+
+    .section-head { text-align: center; margin-bottom: 30px; }
+    .section-head h2 { font-size: clamp(1.5rem, 5vw, 1.85rem); font-weight: 900; letter-spacing: -0.5px; margin-bottom: 10px; }
+    .section-head h2 .accent { color: var(--accent); }
+    .section-head p { color: var(--text-muted); font-size: 0.94rem; max-width: 480px; margin: 0 auto; }
+
+    .features-section { padding: 38px 0; }
+    .features-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 768px) { .features-grid { grid-template-columns: repeat(3, 1fr); } }
+    .feature-card {
+      background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 16px; padding: 22px 20px; position: relative; overflow: hidden;
+      transition: border-color 0.2s, transform 0.18s;
+    }
+    .feature-card:hover { border-color: rgba(219, 255, 0, 0.3); transform: translateY(-3px); }
+    .feature-card::after {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--accent), rgba(219, 255, 0, 0));
+    }
+    .feature-icon {
+      width: 46px; height: 46px; border-radius: 12px;
+      background: rgba(219, 255, 0, 0.10); color: var(--accent);
+      display: inline-flex; align-items: center; justify-content: center; margin-bottom: 14px;
+    }
+    .feature-icon svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 2.2; fill: none; }
+    .feature-card h3 { font-size: 1.04rem; font-weight: 800; margin-bottom: 8px; color: var(--soft-white); }
+    .feature-card p { font-size: 0.86rem; color: var(--text-muted); line-height: 1.58; }
+
+    .steps-section { padding: 38px 0; }
+    .steps-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 768px) { .steps-grid { grid-template-columns: repeat(3, 1fr); } }
+    .step-card {
+      background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 16px; padding: 22px 20px; position: relative;
+    }
+    .step-num {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: rgba(219, 255, 0, 0.14); color: var(--accent);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 0.9rem; margin-bottom: 14px;
+    }
+    .step-card h3 { font-size: 1rem; font-weight: 800; margin-bottom: 6px; color: var(--soft-white); }
+    .step-card p { font-size: 0.84rem; color: var(--text-muted); line-height: 1.56; }
+
+    .cta-section { padding: 16px 0 48px; }
+    .cta-card {
+      background: linear-gradient(135deg, #1A3E56 0%, #16354C 52%, #122E45 100%);
+      border: 1px solid rgba(219, 255, 0, 0.22);
+      border-radius: 20px; padding: 32px 24px; text-align: center;
+      position: relative; overflow: hidden;
+    }
+    .cta-card::before {
+      content: ''; position: absolute; top: -80px; right: -80px;
+      width: 240px; height: 240px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(219, 255, 0, 0.16), rgba(219, 255, 0, 0) 70%);
+    }
+    .cta-card h2 { font-size: clamp(1.35rem, 5vw, 1.6rem); font-weight: 900; letter-spacing: -0.4px; margin-bottom: 10px; position: relative; }
+    .cta-card p { color: var(--text-muted); font-size: 0.92rem; max-width: 420px; margin: 0 auto 22px; position: relative; }
+    .cta-card .btn { width: auto; min-width: 200px; position: relative; }
+
+    .foot-links { display: flex; justify-content: center; gap: 18px; margin-bottom: 12px; flex-wrap: wrap; }
+    .foot-links a { color: var(--text-muted); transition: color 0.2s; font-size: 0.84rem; }
+    .foot-links a:hover { color: var(--accent); }
+
+    .testimonial-toast {
+      position: fixed; left: 18px; bottom: 18px; width: 340px;
+      max-width: calc(100vw - 36px);
+      background: #16354C; border: 1px solid rgba(219, 255, 0, 0.28);
+      border-radius: 16px; padding: 14px 15px; display: flex; gap: 12px;
+      z-index: 1600; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+      opacity: 0; transform: translateY(18px); pointer-events: none;
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .testimonial-toast.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .tt-avatar {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: var(--accent); color: var(--accent-ink);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 0.9rem; flex: none;
+    }
+    .tt-body { min-width: 0; flex: 1; }
+    .tt-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 2px; }
+    .tt-name { font-size: 0.82rem; font-weight: 800; color: var(--soft-white); }
+    .tt-stars { color: var(--accent); font-size: 0.68rem; letter-spacing: 1px; white-space: nowrap; }
+    .tt-loc { font-size: 0.66rem; color: var(--text-muted); font-weight: 600; margin-bottom: 5px; }
+    .tt-quote { font-size: 0.78rem; color: #C9DCE8; line-height: 1.45; }
+    @media (max-width: 480px) {
+      .testimonial-toast { left: 12px; right: 12px; bottom: 12px; width: auto; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar landing-topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">Q</span>
+        <span>Quantum<span class="text-accent">Vest</span></span>
+      </a>
+      <button class="hamburger" id="hamburgerBtn" aria-label="Open menu">☰</button>
+    </div>
+  </header>
+
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-header">
+      <div class="brand" style="font-size:1rem;">
+        <span class="brand-mark" style="width:30px;height:30px;font-size:0.9rem;">Q</span>
+        <span>Quantum<span class="text-accent">Vest</span></span>
+      </div>
+      <button class="drawer-close" id="drawerClose" aria-label="Close menu">✕</button>
+    </div>
+
+    <a href="index.html" class="drawer-link active">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+      Home
+    </a>
+    <a href="#features" class="drawer-link">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="14 7 21 7 21 14"/></svg>
+      Features
+    </a>
+    <a href="#how" class="drawer-link">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      How it works
+    </a>
+
+    <div class="drawer-footer">
+      <a href="login.html" class="drawer-link login-link" style="justify-content:center;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        Login
+      </a>
+
+      <div class="drawer-cta-wrap">
+        <a href="signup.html" class="btn btn-primary btn-sm btn-block" style="width:100%;">
+          Create Account
+        </a>
+      </div>
+
+      <a href="admin-login.html" class="drawer-link" style="justify-content:center;margin-top:8px;color:var(--text-muted);font-size:0.8rem;">
+        Admin Portal
+      </a>
+    </div>
+  </aside>
+
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-left">
+        <div class="hero-badge">Global Multi-Asset Brokerage</div>
+        <h1>Trade Global Markets <span class="accent">With Confidence</span></h1>
+        <p class="hero-sub">
+          A professional, mobile-first trading experience. Monitor live markets,
+          trade stocks, crypto and gold, and manage your portfolio from one clean dashboard.
+        </p>
+
+        <div class="hero-actions">
+          <a href="signup.html" class="btn btn-primary">Open an Account</a>
+          <a href="#how" class="btn btn-secondary">How It Works</a>
+        </div>
+
+        <div class="hero-trust">
+          <span><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>10 account currencies</span>
+          <span><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Live candlestick charts</span>
+          <span><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Admin-verified funding</span>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div class="chart-preview">
+          <div class="chart-head">
+            <div>
+              <div class="chart-pair">BTC / USD</div>
+              <div class="chart-sub">Bitcoin · Live Simulated Market</div>
+            </div>
+            <span class="live-pill">LIVE</span>
+          </div>
+
+          <div class="chart-wrap">
+            <canvas id="heroChart"></canvas>
+          </div>
+
+          <div class="chart-legend">
+            <span><i class="dot up"></i> Bullish</span>
+            <span><i class="dot down"></i> Bearish</span>
+            <span class="chart-note">Real-time simulated feed</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats-section">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-num">14</div>
+          <div class="stat-lbl">Tradeable Markets</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">3</div>
+          <div class="stat-lbl">Asset Classes</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">10</div>
+          <div class="stat-lbl">Account Currencies</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">24/7</div>
+          <div class="stat-lbl">Market Access</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features-section" id="features">
+    <div class="container">
+      <div class="section-head">
+        <h2>Built for <span class="accent">serious trading</span></h2>
+        <p>Professional tools, clean design and reliable execution — all in your pocket.</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="14 7 21 7 21 14"/></svg>
+          </div>
+          <h3>Real-Time Market Charts</h3>
+          <p>Candlestick charts with moving averages, volume and multiple timeframes for confident decisions.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24"><polyline points="3 12 7 8 12 13 17 9 21 12"/><line x1="3" y1="20" x2="21" y2="20"/></svg>
+          </div>
+          <h3>Multi-Asset Trading</h3>
+          <p>Trade global stocks, major crypto pairs and gold from a single unified trading dashboard.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3>Secure Funding</h3>
+          <p>Bitcoin deposits and bank, Bitcoin or PayPal withdrawals — every request reviewed for safety.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="steps-section" id="how">
+    <div class="container">
+      <div class="section-head">
+        <h2>Get started in <span class="accent">3 steps</span></h2>
+        <p>Open your account and start trading in minutes.</p>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h3>Create your account</h3>
+          <p>Sign up with your email and choose your preferred account currency.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h3>Fund your balance</h3>
+          <p>Send Bitcoin to your deposit address and submit the transaction reference.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h3>Start trading</h3>
+          <p>Buy stocks, trade crypto or place timed positions with clear payout terms.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-card">
+        <h2>Ready to open your account?</h2>
+        <p>Join QuantumVest and access global markets from your phone.</p>
+        <a href="signup.html" class="btn btn-primary">Create Free Account</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="foot-links">
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="login.html">Login</a>
+        <a href="signup.html">Sign Up</a>
+        <a href="admin-login.html">Admin Portal</a>
+      </div>
+      <p>© <span id="year"></span> QuantumVest. Simulated trading platform. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <div class="testimonial-toast" id="testimonialToast" aria-live="polite">
+    <div class="tt-avatar" id="ttAvatar">M</div>
+    <div class="tt-body">
+      <div class="tt-top">
+        <span class="tt-name" id="ttName">Michael R.</span>
+        <span class="tt-stars">★★★★★</span>
+      </div>
+      <div class="tt-loc" id="ttLoc">Austin, Texas</div>
+      <div class="tt-quote" id="ttQuote">The mobile dashboard is clean and fast. I can track my portfolio and trade in seconds.</div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    const drawer = document.getElementById("drawer");
+    const drawerOverlay = document.getElementById("drawerOverlay");
+    function openDrawer() { drawer.classList.add("open"); drawerOverlay.classList.add("open"); }
+    function closeDrawer() { drawer.classList.remove("open"); drawerOverlay.classList.remove("open"); }
+    document.getElementById("hamburgerBtn").addEventListener("click", openDrawer);
+    document.getElementById("drawerClose").addEventListener("click", closeDrawer);
+    drawerOverlay.addEventListener("click", closeDrawer);
+    drawer.querySelectorAll("a").forEach((a) => a.addEventListener("click", closeDrawer));
+
+    const hCanvas = document.getElementById("heroChart");
+    const hCtx = hCanvas.getContext("2d");
+    let heroCandles = [];
+    let heroTickCount = 0;
+
+    function initHeroCandles() {
+      heroCandles = [];
+      let price = 67250;
+      for (let i = 0; i < 36; i++) {
+        const open = price;
+        const close = open * (1 + (Math.random() - 0.48) * 0.014);
+        const high = Math.max(open, close) * (1 + Math.random() * 0.004);
+        const low = Math.min(open, close) * (1 - Math.random() * 0.004);
+        heroCandles.push({ open, high, low, close });
+        price = close;
+      }
+    }
+
+    function drawHeroChart() {
+      const rect = hCanvas.getBoundingClientRect();
+      const W = rect.width, H = rect.height;
+      if (W <= 0 || H <= 0 || !heroCandles.length) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      if (hCanvas.width !== Math.round(W * dpr) || hCanvas.height !== Math.round(H * dpr)) {
+        hCanvas.width = Math.round(W * dpr);
+        hCanvas.height = Math.round(H * dpr);
+        hCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      hCtx.clearRect(0, 0, W, H);
+      hCtx.fillStyle = "#0B1F2F";
+      hCtx.fillRect(0, 0, W, H);
+
+      let minP = Infinity, maxP = -Infinity;
+      heroCandles.forEach((c) => {
+        if (c.low < minP) minP = c.low;
+        if (c.high > maxP) maxP = c.high;
+      });
+
+      const range = maxP - minP || 1;
+      minP -= range * 0.08;
+      maxP += range * 0.08;
+      const finalRange = maxP - minP;
+      const padTop = 10, padBottom = 10;
+      const priceAreaH = H - padTop - padBottom;
+      const priceToY = (p) => padTop + ((maxP - p) / finalRange) * priceAreaH;
+
+      hCtx.strokeStyle = "rgba(241,250,252,0.055)";
+      hCtx.lineWidth = 1;
+      for (let i = 1; i < 5; i++) {
+        const y = padTop + (priceAreaH * i) / 5;
+        hCtx.beginPath(); hCtx.moveTo(0, y); hCtx.lineTo(W, y); hCtx.stroke();
+      }
+
+      const slot = W / heroCandles.length;
+      const bodyW = Math.max(2.5, Math.min(8, slot * 0.62));
+
+      heroCandles.forEach((c, i) => {
+        const cx = i * slot + slot / 2;
+        const up = c.close >= c.open;
+        const color = up ? "#DBFF00" : "#E5484D";
+
+        hCtx.strokeStyle = color;
+        hCtx.lineWidth = 1.1;
+        hCtx.beginPath();
+        hCtx.moveTo(cx, priceToY(c.high));
+        hCtx.lineTo(cx, priceToY(c.low));
+        hCtx.stroke();
+
+        const top = Math.min(priceToY(c.open), priceToY(c.close));
+        const bodyH = Math.max(1.2, Math.abs(priceToY(c.close) - priceToY(c.open)));
+        hCtx.fillStyle = up ? "rgba(219,255,0,0.9)" : "rgba(229,72,77,0.9)";
+        hCtx.fillRect(cx - bodyW / 2, top, bodyW, bodyH);
+      });
+    }
+
+    function tickHeroChart() {
+      if (!heroCandles.length) return;
+      const last = heroCandles[heroCandles.length - 1];
+      const delta = last.close * (Math.random() - 0.49) * 0.008;
+      const newClose = last.close + delta;
+
+      last.close = newClose;
+      if (newClose > last.high) last.high = newClose;
+      if (newClose < last.low) last.low = newClose;
+
+      heroTickCount++;
+      if (heroTickCount >= 5) {
+        heroTickCount = 0;
+        heroCandles.push({ open: newClose, high: newClose, low: newClose, close: newClose });
+        if (heroCandles.length > 36) heroCandles.shift();
+      }
+
+      drawHeroChart();
+    }
+
+    const TESTIMONIALS = [
+      { name: "Michael R.", loc: "Austin, Texas", quote: "The mobile dashboard is clean and fast. I can track my portfolio and place trades in seconds." },
+      { name: "Sarah M.", loc: "New York, New York", quote: "Funding and withdrawals are straightforward. The interface feels like a real brokerage." },
+      { name: "James K.", loc: "Chicago, Illinois", quote: "The charts are smooth and easy to read on my phone. Exactly what I needed." },
+      { name: "Emily T.", loc: "Los Angeles, California", quote: "I love the multi-currency setup. Everything is clear, professional and easy to navigate." },
+      { name: "Daniel P.", loc: "Miami, Florida", quote: "Clean design, live market updates, and simple navigation. Great experience so far." }
+    ];
+
+    const toastEl = document.getElementById("testimonialToast");
+    const ttAvatar = document.getElementById("ttAvatar");
+    const ttName = document.getElementById("ttName");
+    const ttLoc = document.getElementById("ttLoc");
+    const ttQuote = document.getElementById("ttQuote");
+
+    let testimonialIndex = 0;
+    let toastHideTimer = null;
+
+    function showTestimonial() {
+      const t = TESTIMONIALS[testimonialIndex];
+      testimonialIndex = (testimonialIndex + 1) % TESTIMONIALS.length;
+
+      ttAvatar.textContent = t.name.charAt(0).toUpperCase();
+      ttName.textContent = t.name;
+      ttLoc.textContent = t.loc;
+      ttQuote.textContent = t.quote;
+
+      toastEl.classList.add("show");
+      clearTimeout(toastHideTimer);
+      toastHideTimer = setTimeout(() => toastEl.classList.remove("show"), 5600);
+    }
+
+    initHeroCandles();
+    setTimeout(drawHeroChart, 60);
+    window.addEventListener("resize", drawHeroChart);
+    setInterval(tickHeroChart, 1200);
+    setTimeout(showTestimonial, 2500);
+    setInterval(showTestimonial, 8000);
+  </script>
+</body>
+</html>

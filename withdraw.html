@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Withdraw — QuantumVest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ---------- Balance Hero ---------- */
+    .wd-hero {
+      position: relative;
+      background: linear-gradient(135deg, #1A3E56 0%, #16354C 52%, #122E45 100%);
+      border: 1px solid rgba(219, 255, 0, 0.2);
+      border-radius: 18px;
+      padding: 20px 18px 18px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+      animation: qv-card-up 0.4s ease-out both;
+    }
+    .wd-hero::before {
+      content: '';
+      position: absolute;
+      top: -70px; right: -60px;
+      width: 200px; height: 200px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(219,255,0,0.18), rgba(219,255,0,0) 70%);
+      pointer-events: none;
+    }
+    .wd-hero-top {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px; position: relative; z-index: 1;
+    }
+    .wd-hero-label {
+      font-size: 0.7rem; font-weight: 800; letter-spacing: 1px;
+      text-transform: uppercase; color: #A7C0D0;
+    }
+    .wd-hero-currency {
+      background: rgba(219,255,0,0.14); color: var(--accent);
+      font-size: 0.68rem; font-weight: 800; letter-spacing: 0.5px;
+      padding: 3px 10px; border-radius: 20px;
+      border: 1px solid rgba(219,255,0,0.32);
+    }
+    .wd-hero-value {
+      font-size: 2rem; font-weight: 800; color: var(--soft-white);
+      letter-spacing: -0.5px; line-height: 1.15;
+      position: relative; z-index: 1; word-break: break-word;
+    }
+    .wd-hero-foot {
+      margin-top: 10px; font-size: 0.74rem; color: var(--text-muted);
+      position: relative; z-index: 1; display: flex; align-items: center; gap: 6px;
+    }
+    .wd-hero-foot::before {
+      content: ''; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent); animation: qv-blink 1.8s infinite;
+    }
+    @keyframes qv-blink { 0%,100%{opacity:1;} 50%{opacity:.3;} }
+
+    /* ---------- Stats Strip ---------- */
+    .stats-strip {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      margin-bottom: 14px;
+      animation: qv-card-up 0.4s ease-out both; animation-delay: 0.04s;
+    }
+    .stat-cell {
+      background: var(--bg-card);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 14px; padding: 13px 14px;
+      box-shadow: var(--shadow-card);
+    }
+    .stat-lbl {
+      font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.7px;
+      color: var(--text-muted); font-weight: 800;
+    }
+    .stat-val {
+      font-size: 1.05rem; font-weight: 800; color: var(--soft-white); margin-top: 4px;
+    }
+    .stat-val.accent { color: var(--accent); }
+    .stat-val.warn { color: var(--warning); }
+
+    /* ---------- Withdraw Form Card ---------- */
+    .form-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 16px; padding: 16px;
+      margin-bottom: 14px; box-shadow: var(--shadow-card);
+      animation: qv-card-up 0.4s ease-out both; animation-delay: 0.07s;
+    }
+    .form-title {
+      font-size: 0.9rem; font-weight: 800; color: var(--soft-white);
+      margin-bottom: 14px;
+    }
+
+    /* Method tabs */
+    .method-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-bottom: 16px;
+    }
+    .method-tab {
+      background: #0B1F2F;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      border-radius: 11px; padding: 12px 6px;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      font-size: 0.72rem; font-weight: 800; cursor: pointer;
+      transition: all 0.15s;
+    }
+    .method-tab .mt-icon {
+      width: 30px; height: 30px; border-radius: 9px;
+      background: rgba(241,250,252,0.06);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem; color: var(--text-muted);
+    }
+    .method-tab:hover { border-color: rgba(219,255,0,0.4); color: var(--soft-white); }
+    .method-tab.active {
+      border-color: var(--accent);
+      background: rgba(219,255,0,0.1);
+      color: var(--accent);
+    }
+    .method-tab.active .mt-icon {
+      background: rgba(219,255,0,0.16); color: var(--accent);
+    }
+    .method-tab svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+    /* Amount input */
+    .amount-wrap {
+      position: relative;
+      margin-bottom: 8px;
+    }
+    .amount-wrap .cur-prefix {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      font-size: 1.05rem; font-weight: 800; color: var(--text-muted);
+      pointer-events: none;
+    }
+    .wd-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 15px 14px;
+      color: var(--soft-white);
+      font-size: 1.15rem; font-weight: 800;
+      outline: none; transition: border-color 0.2s;
+    }
+    .amount-wrap .wd-input { padding-left: 34px; }
+    .wd-input:focus { border-color: var(--accent); }
+    .wd-input::placeholder { color: #6F8A9B; font-weight: 500; font-size: 0.95rem; }
+
+    .avail-line {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.74rem; color: var(--text-muted);
+      margin-bottom: 12px; padding: 0 2px;
+    }
+    .avail-line strong { color: var(--accent); font-weight: 800; }
+
+    .quick-pct-row {
+      display: flex; gap: 8px; margin-bottom: 16px;
+    }
+    .pct-btn {
+      flex: 1;
+      background: #0B1F2F;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      border-radius: 9px; padding: 9px 4px;
+      font-size: 0.74rem; font-weight: 800; cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pct-btn:hover { border-color: rgba(219,255,0,0.4); color: var(--soft-white); }
+    .pct-btn.active {
+      border-color: var(--accent);
+      background: rgba(219,255,0,0.12);
+      color: var(--accent);
+    }
+
+    /* Summary box */
+    .summary-box {
+      background: rgba(219,255,0,0.06);
+      border: 1px solid rgba(219,255,0,0.18);
+      border-radius: 12px;
+      padding: 4px 14px;
+      margin-bottom: 14px;
+    }
+    .summary-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 0; font-size: 0.82rem;
+      border-bottom: 1px solid rgba(241,250,252,0.06);
+      gap: 10px;
+    }
+    .summary-row:last-child { border-bottom: none; }
+    .summary-row .s-lbl { color: var(--text-muted); }
+    .summary-row .s-val { font-weight: 700; color: var(--soft-white); }
+    .summary-row.total {
+      border-top: 1px solid rgba(241,250,252,0.08);
+      margin-top: 4px; padding-top: 12px;
+    }
+    .summary-row.total .s-lbl { color: var(--soft-white); font-weight: 700; }
+    .summary-row.total .s-val { color: var(--accent); font-size: 1.05rem; font-weight: 800; }
+
+    .wd-note {
+      font-size: 0.72rem; color: var(--text-muted);
+      margin-top: 10px; line-height: 1.5; text-align: center;
+    }
+
+    /* ---------- History ---------- */
+    .history-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 16px; padding: 6px 16px;
+      box-shadow: var(--shadow-card);
+      animation: qv-card-up 0.4s ease-out both; animation-delay: 0.1s;
+    }
+    .req-row {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; padding: 13px 0;
+      border-bottom: 1px solid rgba(241,250,252,0.06);
+    }
+    .req-row:last-child { border-bottom: none; }
+    .req-left { min-width: 0; }
+    .req-amt { font-size: 0.9rem; font-weight: 800; color: var(--soft-white); }
+    .req-meta { font-size: 0.72rem; color: var(--text-muted); margin-top: 3px; }
+    .empty-history {
+      padding: 20px 0; text-align: center;
+      color: var(--text-muted); font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar" id="topbar">
+    <div class="app-container topbar-inner" style="padding: 0 14px;">
+      <a href="dashboard.html" class="brand">
+        <span class="brand-mark">Q</span>
+        <span>Quantum<span class="text-accent">Vest</span></span>
+      </a>
+      <button class="hamburger" id="hamburgerBtn" aria-label="Open menu">☰</button>
+    </div>
+  </header>
+
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-header">
+      <div class="brand" style="font-size:1rem;">
+        <span class="brand-mark" style="width:30px;height:30px;font-size:0.9rem;">Q</span>
+        <span>Quantum<span class="text-accent">Vest</span></span>
+      </div>
+      <button class="drawer-close" id="drawerClose" aria-label="Close menu">✕</button>
+    </div>
+
+    <a href="dashboard.html" class="drawer-link">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </a>
+    <a href="stocks.html" class="drawer-link">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="14 7 21 7 21 14"/></svg>
+      Stocks
+    </a>
+    <a href="trade.html" class="drawer-link">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 12 7 8 12 13 17 9 21 12"/><line x1="3" y1="20" x2="21" y2="20"/></svg>
+      Trade
+    </a>
+    <a href="deposit.html" class="drawer-link">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+      Deposit
+    </a>
+    <a href="withdraw.html" class="drawer-link active">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+      Withdraw
+    </a>
+    <a href="notifications.html" class="drawer-link">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      Notifications
+    </a>
+    <a href="profile.html" class="drawer-link">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Profile
+    </a>
+
+    <div class="drawer-footer">
+      <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:10px;word-break:break-all;" id="drawerEmail"></p>
+      <button class="btn btn-secondary btn-sm btn-block" id="logoutBtn">Logout</button>
+    </div>
+  </aside>
+
+  <div class="block-screen hidden" id="blockScreen">
+    <div class="block-card">
+      <div class="block-icon">⛔</div>
+      <h2>Account Suspended</h2>
+      <p>Your account has been suspended by the administrator. Withdrawals are currently disabled. Please contact support.</p>
+      <button class="btn btn-secondary" id="blockLogoutBtn">Logout</button>
+    </div>
+  </div>
+
+  <main class="app-container" id="appContent">
+    <div class="breadcrumb"><a href="dashboard.html">Dashboard</a> / Withdraw</div>
+
+    <!-- BALANCE HERO -->
+    <div class="wd-hero">
+      <div class="wd-hero-top">
+        <span class="wd-hero-label">Available Balance</span>
+        <span class="wd-hero-currency" id="balanceCurrency">USD</span>
+      </div>
+      <div class="wd-hero-value" id="balanceDisplay">$0.00</div>
+      <div class="wd-hero-foot">Withdrawals are processed after admin approval</div>
+    </div>
+
+    <!-- STATS STRIP -->
+    <div class="stats-strip">
+      <div class="stat-cell">
+        <div class="stat-lbl">Total Withdrawn</div>
+        <div class="stat-val accent" id="statTotalWd">$0.00</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-lbl">Pending Requests</div>
+        <div class="stat-val warn" id="statPending">0</div>
+      </div>
+    </div>
+
+    <!-- FORM -->
+    <div class="form-card">
+      <div class="form-title">Request Withdrawal</div>
+
+      <div class="method-tabs">
+        <button type="button" class="method-tab active" data-method="Bank Transfer">
+          <span class="mt-icon"><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M9 21v-6h6v6"/></svg></span>
+          Bank
+        </button>
+        <button type="button" class="method-tab" data-method="Bitcoin">
+          <span class="mt-icon">₿</span>
+          Bitcoin
+        </button>
+        <button type="button" class="method-tab" data-method="PayPal">
+          <span class="mt-icon"><svg viewBox="0 0 24 24"><path d="M7 21l2-14h6a4 4 0 0 1 0 8h-3l-1 6z"/></svg></span>
+          PayPal
+        </button>
+      </div>
+
+      <form id="withdrawForm" novalidate>
+        <div class="form-group">
+          <label for="wdAmount">Amount (<span id="wdCurrencyLabel">USD</span>)</label>
+          <div class="amount-wrap">
+            <span class="cur-prefix" id="curPrefix">$</span>
+            <input type="number" id="wdAmount" class="wd-input" placeholder="0.00" min="0" step="0.01" required inputmode="decimal" />
+          </div>
+          <div class="avail-line">
+            <span>Available: <strong id="wdBalanceHint">$0.00</strong></span>
+            <span id="wdFeeHint">Fee: $0.00</span>
+          </div>
+        </div>
+
+        <div class="quick-pct-row" id="quickPctRow">
+          <button type="button" class="pct-btn" data-pct="0.25">25%</button>
+          <button type="button" class="pct-btn" data-pct="0.5">50%</button>
+          <button type="button" class="pct-btn" data-pct="0.75">75%</button>
+          <button type="button" class="pct-btn" data-pct="1">MAX</button>
+        </div>
+
+        <div id="detailFields"></div>
+
+        <div class="summary-box">
+          <div class="summary-row">
+            <span class="s-lbl">Withdraw Amount</span>
+            <span class="s-val" id="sumAmount">$0.00</span>
+          </div>
+          <div class="summary-row">
+            <span class="s-lbl">Processing Fee</span>
+            <span class="s-val">$0.00</span>
+          </div>
+          <div class="summary-row total">
+            <span class="s-lbl">You Receive</span>
+            <span class="s-val" id="sumReceive">$0.00</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="wdSubmitBtn">Submit Withdrawal Request</button>
+        <p class="wd-note">Your balance will be deducted once the administrator approves this request.</p>
+      </form>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="card-label" style="margin: 4px 0 8px;">My Withdrawal Requests</div>
+    <div class="history-card">
+      <div id="withdrawHistory">
+        <div class="empty-history">No withdrawal requests yet.</div>
+      </div>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+      <a href="dashboard.html" class="bottom-nav-item">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </a>
+      <a href="stocks.html" class="bottom-nav-item">
+        <svg viewBox="0 0 24 24"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="14 7 21 7 21 14"/></svg>
+        Stocks
+      </a>
+      <a href="deposit.html" class="bottom-nav-item">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+        Deposit
+      </a>
+      <a href="withdraw.html" class="bottom-nav-item active">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+        Withdraw
+      </a>
+      <a href="notifications.html" class="bottom-nav-item">
+        <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        Alerts
+      </a>
+    </nav>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDFY5V4Ng4Q3TYhWsOmw6vEKAWGvAaNHkQ",
+      authDomain: "strak-6389d.firebaseapp.com",
+      projectId: "strak-6389d",
+      storageBucket: "strak-6389d.firebasestorage.app",
+      messagingSenderId: "295093918175",
+      appId: "1:295093918175:web:1c84a7b03e8d83168bcc6a"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const ADMIN_EMAIL = "ghhtbv33@gmail.com";
+
+    /* ---------- Toast ---------- */
+    let toastTimer;
+    function toast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    /* ---------- Drawer + Logout ---------- */
+    const drawer = document.getElementById("drawer");
+    const drawerOverlay = document.getElementById("drawerOverlay");
+    function openDrawer() { drawer.classList.add("open"); drawerOverlay.classList.add("open"); }
+    function closeDrawer() { drawer.classList.remove("open"); drawerOverlay.classList.remove("open"); }
+    document.getElementById("hamburgerBtn").addEventListener("click", openDrawer);
+    document.getElementById("drawerClose").addEventListener("click", closeDrawer);
+    document.getElementById("drawerOverlay").addEventListener("click", closeDrawer);
+
+    function logout() { auth.signOut().then(() => { window.location.href = "login.html"; }); }
+    document.getElementById("logoutBtn").addEventListener("click", logout);
+    document.getElementById("blockLogoutBtn").addEventListener("click", logout);
+
+    /* ---------- Helpers ---------- */
+    function formatMoney(value) {
+      const n = Number(value || 0);
+      const code = (profile && profile.currency) ? profile.currency : "USD";
+      try {
+        return new Intl.NumberFormat("en-US", {
+          style: "currency", currency: code,
+          minimumFractionDigits: code === "KRW" ? 0 : 2,
+          maximumFractionDigits: code === "KRW" ? 0 : 2
+        }).format(n);
+      } catch (err) { return "$" + n.toFixed(2); }
+    }
+
+    function fmtDate(ts) {
+      if (!ts) return "—";
+      const d = ts.toDate ? ts.toDate() : new Date(ts);
+      return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    }
+
+    function currencySymbolFor(code) {
+      try {
+        const parts = new Intl.NumberFormat("en-US", { style: "currency", currency: code || "USD" }).formatToParts(0);
+        const sym = parts.find((p) => p.type === "currency");
+        return sym ? sym.value : "$";
+      } catch (e) { return "$"; }
+    }
+
+    /* ---------- Payment Methods ---------- */
+    const DETAIL_FIELDS = {
+      "Bank Transfer": [
+        { id: "bankName", label: "Bank Name", placeholder: "e.g. First National Bank", type: "text" },
+        { id: "accountName", label: "Account Name", placeholder: "Full name on account", type: "text" },
+        { id: "accountNumber", label: "Account Number", placeholder: "Account number", type: "text" }
+      ],
+      "Bitcoin": [
+        { id: "walletAddress", label: "Bitcoin Wallet Address", placeholder: "bc1...", type: "text" }
+      ],
+      "PayPal": [
+        { id: "paypalEmail", label: "PayPal Email", placeholder: "you@example.com", type: "email" }
+      ]
+    };
+
+    let selectedMethod = "Bank Transfer";
+
+    function renderDetailFields() {
+      const box = document.getElementById("detailFields");
+      const fields = DETAIL_FIELDS[selectedMethod] || [];
+      box.innerHTML = "";
+      fields.forEach((f) => {
+        const div = document.createElement("div");
+        div.className = "form-group";
+        div.innerHTML = `
+          <label for="${f.id}">${f.label}</label>
+          <input type="${f.type}" id="${f.id}" class="wd-input" placeholder="${f.placeholder}" required style="font-size:0.95rem;font-weight:600;padding:13px 14px;" />
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    document.querySelectorAll(".method-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedMethod = btn.dataset.method;
+        document.querySelectorAll(".method-tab").forEach((b) => {
+          b.classList.toggle("active", b === btn);
+        });
+        renderDetailFields();
+      });
+    });
+
+    /* ---------- Quick Percent ---------- */
+    const wdAmountInput = document.getElementById("wdAmount");
+    const pctBtns = document.querySelectorAll(".pct-btn");
+
+    pctBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!profile) return;
+        pctBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const bal = Number(profile.balance || 0);
+        const pct = parseFloat(btn.dataset.pct);
+        wdAmountInput.value = (bal * pct).toFixed(2);
+        updateSummary();
+      });
+    });
+
+    wdAmountInput.addEventListener("input", () => {
+      pctBtns.forEach((b) => b.classList.remove("active"));
+      updateSummary();
+    });
+
+    function updateSummary() {
+      const amt = Number(wdAmountInput.value) || 0;
+      document.getElementById("sumAmount").textContent = formatMoney(amt);
+      document.getElementById("sumReceive").textContent = formatMoney(amt);
+    }
+
+    /* ---------- State ---------- */
+    let currentUser = null;
+    let profile = null;
+    let unsubUser = null;
+    let unsubReqs = null;
+
+    auth.onAuthStateChanged((user) => {
+      if (!user) { window.location.href = "login.html"; return; }
+      if (user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+        window.location.href = "admin.html";
+        return;
+      }
+      currentUser = user;
+      document.getElementById("drawerEmail").textContent = user.email || "";
+
+      if (unsubUser) unsubUser();
+      if (unsubReqs) unsubReqs();
+
+      unsubUser = db.collection("users").doc(user.uid).onSnapshot((snap) => {
+        if (!snap.exists) return;
+        profile = snap.data();
+        renderProfile();
+      });
+
+      unsubReqs = db.collection("withdrawRequests").where("uid", "==", user.uid).onSnapshot((qs) => {
+        const items = [];
+        qs.forEach((d) => items.push(Object.assign({ id: d.id }, d.data())));
+        items.sort((a, b) => {
+          const ta = a.createdAt && a.createdAt.toDate ? a.createdAt.toDate().getTime() : 0;
+          const tb = b.createdAt && b.createdAt.toDate ? b.createdAt.toDate().getTime() : 0;
+          return tb - ta;
+        });
+        renderRequests(items);
+      });
+    });
+
+    function renderProfile() {
+      const suspended = profile.suspended === true;
+      document.getElementById("appContent").classList.toggle("hidden", suspended);
+      document.getElementById("topbar").classList.toggle("hidden", suspended);
+      document.getElementById("blockScreen").classList.toggle("hidden", !suspended);
+      if (suspended) closeDrawer();
+
+      const code = profile.currency || "USD";
+      document.getElementById("balanceDisplay").textContent = formatMoney(profile.balance);
+      document.getElementById("balanceCurrency").textContent = code;
+      document.getElementById("wdCurrencyLabel").textContent = code;
+      document.getElementById("curPrefix").textContent = currencySymbolFor(code);
+      document.getElementById("wdBalanceHint").textContent = formatMoney(profile.balance);
+      document.getElementById("statTotalWd").textContent = formatMoney(profile.totalWithdrawal || 0);
+      updateSummary();
+    }
+
+    function renderRequests(items) {
+      const box = document.getElementById("withdrawHistory");
+      const pendingCount = items.filter((r) => (r.status || "pending") === "pending").length;
+      document.getElementById("statPending").textContent = String(pendingCount);
+
+      if (!items.length) {
+        box.innerHTML = `<div class="empty-history">No withdrawal requests yet.</div>`;
+        return;
+      }
+
+      box.innerHTML = "";
+      items.forEach((r) => {
+        const row = document.createElement("div");
+        row.className = "req-row";
+
+        const status = r.status || "pending";
+        const badgeClass = status === "approved" ? "badge-approved"
+          : status === "rejected" ? "badge-rejected" : "badge-pending";
+        const statusLabel = status.charAt(0).toUpperCase() + status.slice(1);
+
+        row.innerHTML = `
+          <div class="req-left">
+            <div class="req-amt">${formatMoney(r.amount)}</div>
+            <div class="req-meta">${fmtDate(r.createdAt)} · ${r.method || "—"}</div>
+          </div>
+          <span class="badge ${badgeClass}">${statusLabel}</span>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    /* ---------- Submit Withdrawal ---------- */
+    document.getElementById("withdrawForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser || !profile) return toast("Please wait a moment and try again.");
+
+      const amount = Number(wdAmountInput.value);
+      const balance = Number(profile.balance || 0);
+      const btn = document.getElementById("wdSubmitBtn");
+
+      if (!amount || amount <= 0) return toast("Enter a valid withdrawal amount.");
+      if (amount > balance) return toast("Insufficient balance.");
+
+      const fields = DETAIL_FIELDS[selectedMethod] || [];
+      const details = {};
+      for (const f of fields) {
+        const el = document.getElementById(f.id);
+        const val = el ? el.value.trim() : "";
+        if (!val) return toast(`Please enter your ${f.label}.`);
+        details[f.id] = val;
+      }
+
+      btn.disabled = true;
+      btn.classList.add("loading");
+
+      try {
+        await db.collection("withdrawRequests").add({
+          uid: currentUser.uid,
+          email: currentUser.email,
+          fullName: profile.fullName || "",
+          currency: profile.currency || "USD",
+          method: selectedMethod,
+          amount: amount,
+          details: details,
+          status: "pending",
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        toast("Withdrawal request submitted for approval.");
+        document.getElementById("withdrawForm").reset();
+        pctBtns.forEach((b) => b.classList.remove("active"));
+        renderDetailFields();
+        updateSummary();
+      } catch (err) {
+        console.error(err);
+        toast("Could not submit request. Check your connection.");
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove("loading");
+      }
+    });
+
+    /* ---------- Init ---------- */
+    renderDetailFields();
+    updateSummary();
+  </script>
+</body>
+</html>

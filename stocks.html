@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Markets — QuantumVest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ---------- Portfolio Summary ---------- */
+    .portfolio-card {
+      background: linear-gradient(135deg, #1A3E56 0%, #16354C 55%, #122E45 100%);
+      border: 1px solid rgba(219, 255, 0, 0.18);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.32);
+    }
+    .portfolio-card::before {
+      content:'';
+      position:absolute; top:-70px; right:-60px; width:190px; height:190px; border-radius:50%;
+      background: radial-gradient(circle, rgba(219,255,0,0.16), rgba(219,255,0,0) 70%);
+      pointer-events:none;
+    }
+    .pf-title {
+      font-size: 0.7rem; font-weight: 800; letter-spacing: 1px;
+      text-transform: uppercase; color: #A7C0D0; margin-bottom: 12px;
+      position: relative; z-index: 1;
+    }
+    .pf-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      position: relative; z-index: 1;
+    }
+    .pf-cell {
+      background: rgba(10, 30, 46, 0.35);
+      border: 1px solid rgba(241,250,252,0.06);
+      border-radius: 10px; padding: 10px;
+    }
+    .pf-lbl {
+      font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.6px;
+      color: var(--text-muted); font-weight: 700;
+    }
+    .pf-val {
+      font-size: 0.92rem; font-weight: 800; color: var(--soft-white);
+      margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* ---------- Toolbar ---------- */
+    .market-toolbar {
+      display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px;
+    }
+    .market-search {
+      width: 100%; padding: 12px 14px;
+      background: var(--bg-input); border: 1px solid var(--border-color);
+      border-radius: 10px; color: var(--soft-white); font-size: 0.9rem;
+      outline: none;
+    }
+    .market-search:focus { border-color: var(--accent); }
+    .market-search::placeholder { color: #6F8A9B; }
+
+    .tab-pills {
+      display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+    }
+    .tab-pills::-webkit-scrollbar { display: none; }
+    .tab-pill {
+      flex: 0 0 auto; background: #0B1F2F; border: 1px solid var(--border-color);
+      color: var(--text-muted); border-radius: 20px; padding: 7px 14px;
+      font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: all 0.15s;
+    }
+    .tab-pill.active {
+      background: rgba(219,255,0,0.12); border-color: var(--accent); color: var(--accent);
+    }
+
+    .sort-row {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: 0.74rem; color: var(--text-muted);
+    }
+    .sort-btn {
+      background: transparent; border: 1px solid transparent; color: var(--text-muted);
+      font-size: 0.74rem; font-weight: 700; padding: 5px 9px; border-radius: 6px;
+      cursor: pointer;
+    }
+    .sort-btn.active, .sort-btn:hover {
+      background: rgba(219,255,0,0.1); border-color: rgba(219,255,0,0.35); color: var(--accent);
+    }
+
+    /* ---------- Top Movers ---------- */
+    .movers-scroll {
+      display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .movers-scroll::-webkit-scrollbar { display: none; }
+    .mover-card {
+      flex: 0 0 138px; background: #16354C; border: 1px solid rgba(241,250,252,0.07);
+      border-radius: 14px; padding: 12px; cursor: pointer; transition: border-color 0.2s, transform 0.12s;
+    }
+    .mover-card:active { transform: scale(0.97); }
+    .mover-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .mover-sym { font-size: 0.82rem; font-weight: 800; color: var(--soft-white); }
+    .mover-price { font-size: 0.86rem; font-weight: 800; color: var(--soft-white); margin-top: 4px; }
+    .mover-chg { font-size: 0.72rem; font-weight: 800; margin-top: 2px; }
+    .mover-chg.up { color: var(--accent); }
+    .mover-chg.down { color: var(--danger); }
+    .mover-spark { width: 100%; height: 28px; margin-top: 6px; display: block; }
+
+    /* ---------- Asset List ---------- */
+    .asset-list {
+      display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px;
+    }
+    .asset-row {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--bg-card); border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 14px; padding: 12px 13px; cursor: pointer;
+      transition: border-color 0.18s, transform 0.12s;
+    }
+    .asset-row:hover { border-color: rgba(219,255,0,0.4); }
+    .asset-row:active { transform: scale(0.99); }
+    .asset-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .asset-icon {
+      width: 36px; height: 36px; border-radius: 50%; flex: none;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem; font-weight: 900; color: #fff;
+    }
+    .asset-sym { font-size: 0.88rem; font-weight: 800; color: var(--soft-white); }
+    .asset-name { font-size: 0.68rem; color: var(--text-muted); margin-top: 2px; }
+    .asset-mid { width: 66px; flex: none; }
+    .asset-spark { width: 66px; height: 26px; display: block; }
+    .asset-right { text-align: right; min-width: 86px; }
+    .asset-price { font-size: 0.88rem; font-weight: 800; color: var(--soft-white); }
+    .asset-change { font-size: 0.72rem; font-weight: 800; margin-top: 2px; }
+    .asset-change.up { color: var(--accent); }
+    .asset-change.down { color: var(--danger); }
+
+    /* ---------- Detail Modal ---------- */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.78);
+      backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center;
+      z-index: 3000; padding: 14px;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 460px; max-height: 94vh; overflow-y: auto;
+      background: var(--bg-surface); border: 1px solid var(--border-color);
+      border-radius: 18px; padding: 18px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.55);
+      animation: qv-modal-in 0.28s cubic-bezier(0.16,1,0.3,1);
+    }
+    @keyframes qv-modal-in {
+      from { opacity: 0; transform: translateY(18px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .dm-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
+    .dm-head h3 { font-size: 1.12rem; color: var(--soft-white); }
+    .dm-head p { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
+    .dm-close {
+      background: transparent; border: 1px solid var(--border-color); color: var(--text-muted);
+      width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+    }
+    .dm-price-row { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 10px; }
+    .dm-price { font-size: 1.45rem; font-weight: 900; color: var(--accent); }
+    .dm-change { font-size: 0.78rem; font-weight: 800; margin-top: 2px; }
+    .dm-change.up { color: var(--accent); }
+    .dm-change.down { color: var(--danger); }
+    .dm-updated { font-size: 0.68rem; color: var(--text-muted); text-align: right; }
+    .dm-chart-wrap {
+      width: 100%; height: 190px; background: #0B1F2F;
+      border: 1px solid rgba(241,250,252,0.05); border-radius: 10px;
+      overflow: hidden; margin-bottom: 10px;
+    }
+    #detailChart { width: 100%; height: 100%; display: block; }
+    .dm-holdings {
+      background: rgba(219,255,0,0.06); border: 1px solid rgba(219,255,0,0.18);
+      border-radius: 10px; padding: 10px 12px; font-size: 0.78rem;
+      color: var(--text-muted); margin-bottom: 12px;
+    }
+    .dm-holdings strong { color: var(--soft-white); }
+
+    .trade-tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+    .trade-tab {
+      flex: 1; background: #0B1F2F; border: 1px solid var(--border-color);
+      color: var(--text-muted); padding: 10px; border-radius: 10px;
+      font-weight: 800; font-size: 0.8rem; cursor: pointer;
+    }
+    .trade-tab.active {
+      background: rgba(219,255,0,0.12); border-color: var(--accent); color: var(--accent);
+    }
+    .dm-input {
+      width: 100%; background: var(--bg-input); border: 1px solid var(--border-color);
+      border-radius: 10px; padding: 13px 14px; color: var(--soft-white);
+      font-size: 0.95rem; font-weight: 700; outline: none; margin-bottom: 6px;
+    }
+    .dm-input:focus { border-color: var(--accent); }
+    .dm-estimate { font-size: 0.74rem; color: var(--text-muted); margin-bottom: 10px; }
+    .dm-percent-row { display: flex; gap: 6px; margin-bottom: 12px; }
+    .dm-percent-btn {
+      flex: 1; background: #0B1F2F; border: 1px solid var(--border-color);
+      color: var(--text-muted); padding: 8px 4px; border-radius: 8px;
+      font-size: 0.74rem; font-weight: 700; cursor: pointer;
+    }
+    .dm-percent-btn.active, .dm-percent-btn:hover {
+      border-color: var(--accent); color: var(--accent); background: rgba(219,255,0,0.1);
+    }
+
+    #tradeFlash { position: fixed; inset: 0; pointer-events: none; z-index: 2500; display: none; align-items: center; justify-content: center; flex-direction: column; }
+    #tradeFlash.show { display: flex; }
+    .flash-text { font-weight: 900; font-size: clamp(3rem,12vw,6rem); letter-spacing: 6px; text-transform: uppercase; opacity: 0; animation: qv-flash-pop 1.6s cubic-bezier(0.16,1,0.3,1) forwards; }
+    .flash-text.buy, .flash-text.win { color: var(--accent); text-shadow: 0 6px 40px rgba(219,255,0,0.5); }
+    .flash-text.sell, .flash-text.loss { color: var(--danger); text-shadow: 0 6px 40px rgba(229,72,77,0.5); }
+    @keyframes qv-flash-pop {
+      0% { opacity: 0; transform: scale(0.55); }
+      25% { opacity: 1; transform: scale(1.1); }
+      45%,72% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.35); }
+    }
+    .flash-sub { margin-top: 8px; font-size: 0.88rem; font-weight: 700; color: var(--soft-white); letter-spacing: 2px; text-transform: uppercase; opacity: 0; animation: qv-flash-sub 1.6s ease forwards; }
+    @keyframes qv-flash-sub {
+      0%,18% { opacity: 0; transform: translateY(8px); }
+      40%,70% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-8px); }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="tradeFlash"></div>
+
+  <header class="topbar" id="topbar">
+    <div class="app-container topbar-inner" style="padding: 0 14px;">
+      <a href="dashboard.html" class="brand">
+        <span class="brand-mark">Q</span>
+        <span>Quantum<span class="text-accent">Vest</span></span>
+      </a>
+      <button class="hamburger" id="hamburgerBtn" aria-label="Open menu">☰</button>
+    </div>
+  </header>
+
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-header">
+      <div class="brand" style="font-size:1rem;">
+        <span class="brand-mark" style="width:30px;height:30px;font-size:0.9rem;">Q</span>
+        <span>Quantum<span class="text-accent">Vest</span></span>
+      </div>
+      <button class="drawer-close" id="drawerClose" aria-label="Close menu">✕</button>
+    </div>
+
+    <a href="dashboard.html" class="drawer-link">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </a>
+    <a href="stocks.html" class="drawer-link active">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="14 7 21 7 21 14"/></svg>
+      Stocks
+    </a>
+    <a href="trade.html" class="drawer-link">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 12 7 8 12 13 17 9 21 12"/><line x1="3" y1="20" x2="21" y2="20"/></svg>
+      Trade
+    </a>
+    <a href="deposit.html" class="drawer-link">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+      Deposit
+    </a>
+    <a href="withdraw.html" class="drawer-link">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+      Withdraw
+    </a>
+    <a href="notifications.html" class="drawer-link">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      Notifications
+    </a>
+    <a href="profile.html" class="drawer-link">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Profile
+    </a>
+
+    <div class="drawer-footer">
+      <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:10px;word-break:break-all;" id="drawerEmail"></p>
+      <button class="btn btn-secondary btn-sm btn-block" id="logoutBtn">Logout</button>
+    </div>
+  </aside>
+
+  <div class="block-screen hidden" id="blockScreen">
+    <div class="block-card">
+      <div class="block-icon">⛔</div>
+      <h2>Account Suspended</h2>
+      <p>Your account has been suspended by the administrator. Trading is currently disabled. Please contact support.</p>
+      <button class="btn btn-secondary" id="blockLogoutBtn">Logout</button>
+    </div>
+  </div>
+
+  <main class="app-container" id="appContent">
+    <div class="breadcrumb"><a href="dashboard.html">Dashboard</a> / Markets</div>
+
+    <div class="portfolio-card">
+      <div class="pf-title">Portfolio Overview</div>
+      <div class="pf-grid">
+        <div class="pf-cell">
+          <div class="pf-lbl">Cash Balance</div>
+          <div class="pf-val" id="pfCash">$0.00</div>
+        </div>
+        <div class="pf-cell">
+          <div class="pf-lbl">Holdings Value</div>
+          <div class="pf-val" id="pfHoldings">$0.00</div>
+        </div>
+        <div class="pf-cell">
+          <div class="pf-lbl">Unrealized P/L</div>
+          <div class="pf-val" id="pfPl">$0.00</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="market-toolbar">
+      <input type="text" id="marketSearch" class="market-search" placeholder="Search stocks, crypto, gold..." />
+      <div class="tab-pills" id="tabPills">
+        <button class="tab-pill active" data-tab="all">All</button>
+        <button class="tab-pill" data-tab="stocks">Stocks</button>
+        <button class="tab-pill" data-tab="crypto">Crypto</button>
+        <button class="tab-pill" data-tab="metals">Metals</button>
+      </div>
+      <div class="sort-row">
+        <span>Sort:</span>
+        <button class="sort-btn active" data-sort="default">Default</button>
+        <button class="sort-btn" data-sort="price">Price</button>
+        <button class="sort-btn" data-sort="change">Change</button>
+        <button class="sort-btn" data-sort="name">Name</button>
+      </div>
+    </div>
+
+    <div class="card-label" style="margin-bottom:8px;">Top Movers</div>
+    <div class="movers-scroll" id="topMovers"></div>
+
+    <div class="card-label" style="margin-bottom:8px;">All Markets</div>
+    <div class="asset-list" id="assetList">
+      <div class="card"><p class="text-muted">Loading markets...</p></div>
+    </div>
+
+    <nav class="bottom-nav">
+      <a href="dashboard.html" class="bottom-nav-item">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </a>
+      <a href="stocks.html" class="bottom-nav-item active">
+        <svg viewBox="0 0 24 24"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="14 7 21 7 21 14"/></svg>
+        Stocks
+      </a>
+      <a href="deposit.html" class="bottom-nav-item">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+        Deposit
+      </a>
+      <a href="withdraw.html" class="bottom-nav-item">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+        Withdraw
+      </a>
+      <a href="notifications.html" class="bottom-nav-item">
+        <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        Alerts
+      </a>
+    </nav>
+  </main>
+
+  <!-- DETAIL MODAL -->
+  <div class="modal-overlay" id="detailModal">
+    <div class="modal-card">
+      <div class="dm-head">
+        <div>
+          <h3 id="dSymbol">BTC/USD</h3>
+          <p id="dName">Bitcoin · Crypto</p>
+        </div>
+        <button class="dm-close" id="dClose">✕</button>
+      </div>
+
+      <div class="dm-price-row">
+        <div>
+          <div class="dm-price" id="dPrice">$0.00</div>
+          <div class="dm-change up" id="dChange">+0.00%</div>
+        </div>
+        <div class="dm-updated" id="dUpdated">Live simulated</div>
+      </div>
+
+      <div class="dm-chart-wrap" id="detailChartWrap">
+        <canvas id="detailChart"></canvas>
+      </div>
+
+      <div class="dm-holdings" id="dHoldings">You own 0 shares</div>
+
+      <div class="trade-tabs">
+        <button class="trade-tab active" id="dBuyTab">Buy</button>
+        <button class="trade-tab" id="dSellTab">Sell</button>
+      </div>
+
+      <input type="number" id="dAmount" class="dm-input" placeholder="Amount to trade" step="0.01" min="0" inputmode="decimal" />
+      <div class="dm-estimate" id="dEstimate">≈ 0 shares</div>
+
+      <div class="dm-percent-row" id="dPercentRow">
+        <button class="dm-percent-btn" data-pct="0.25">25%</button>
+        <button class="dm-percent-btn" data-pct="0.5">50%</button>
+        <button class="dm-percent-btn" data-pct="0.75">75%</button>
+        <button class="dm-percent-btn" data-pct="1">100%</button>
+      </div>
+
+      <button class="btn btn-primary" id="dSubmitBtn" disabled>Buy Now</button>
+      <button class="btn btn-secondary btn-sm" id="dSellAllBtn" style="display:none;margin-top:8px;">Sell All</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDFY5V4Ng4Q3TYhWsOmw6vEKAWGvAaNHkQ",
+      authDomain: "strak-6389d.firebaseapp.com",
+      projectId: "strak-6389d",
+      storageBucket: "strak-6389d.firebasestorage.app",
+      messagingSenderId: "295093918175",
+      appId: "1:295093918175:web:1c84a7b03e8d83168bcc6a"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const ADMIN_EMAIL = "ghhtbv33@gmail.com";
+
+    /* ---------- Drawer + Logout ---------- */
+    const drawer = document.getElementById("drawer");
+    const drawerOverlay = document.getElementById("drawerOverlay");
+    function openDrawer() { drawer.classList.add("open"); drawerOverlay.classList.add("open"); }
+    function closeDrawer() { drawer.classList.remove("open"); drawerOverlay.classList.remove("open"); }
+    document.getElementById("hamburgerBtn").addEventListener("click", openDrawer);
+    document.getElementById("drawerClose").addEventListener("click", closeDrawer);
+    document.getElementById("drawerOverlay").addEventListener("click", closeDrawer);
+
+    function logout() { auth.signOut().then(() => { window.location.href = "login.html"; }); }
+    document.getElementById("logoutBtn").addEventListener("click", logout);
+    document.getElementById("blockLogoutBtn").addEventListener("click", logout);
+
+    /* ---------- Toast ---------- */
+    let toastTimer;
+    function toast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    /* ---------- Flash ---------- */
+    const flashEl = document.getElementById("tradeFlash");
+    function fireTradeFlash(direction, subtitle) {
+      flashEl.innerHTML = `
+        <div class="flash-text ${direction.toLowerCase()}">${direction}</div>
+        <div class="flash-sub">${subtitle || ""}</div>
+      `;
+      flashEl.classList.add("show");
+      setTimeout(() => flashEl.classList.remove("show"), 1700);
+    }
+
+    /* ---------- Helpers ---------- */
+    function formatMoney(value, code) {
+      const n = Number(value || 0);
+      const safeCode = code || "USD";
+      try {
+        return new Intl.NumberFormat("en-US", {
+          style: "currency",
+          currency: safeCode,
+          minimumFractionDigits: safeCode === "KRW" ? 0 : 2,
+          maximumFractionDigits: safeCode === "KRW" ? 0 : 2
+        }).format(n);
+      } catch (err) { return "$" + n.toFixed(2); }
+    }
+
+    function fmtPrice(p) {
+      if (p < 1) return "$" + p.toFixed(4);
+      return "$" + Number(p).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtShares(n) {
+      return Number(n || 0).toFixed(6);
+    }
+
+    function accountCode() { return (currentUserData && currentUserData.currency) ? currentUserData.currency : "USD"; }
+
+    function relUpdated(asset) {
+      if (!asset.hasAdminPrice) return "Live simulated";
+      if (!asset.updatedAt) return "Updated recently";
+      const d = asset.updatedAt.toDate ? asset.updatedAt.toDate() : new Date(asset.updatedAt);
+      const diff = Math.max(0, Date.now() - d.getTime());
+      if (diff < 60000) return "Updated just now";
+      const mins = Math.floor(diff / 60000);
+      if (mins < 60) return `Updated ${mins} min ago`;
+      const hrs = Math.floor(mins / 60);
+      return `Updated ${hrs}h ago`;
+    }
+
+    function changePct(a) {
+      const open = a.open || a.history[0] || a.price;
+      return open ? ((a.price - open) / open) * 100 : 0;
+    }
+
+    /* ---------- Assets (14) ---------- */
+    const ASSET_LIST = [
+      { docId: "AAPL",  symbol: "AAPL",    name: "Apple Inc.",          type: "Stock", basePrice: 228.40,  vol: 0.0015, color: "#555555", glyph: "A" },
+      { docId: "TSLA",  symbol: "TSLA",    name: "Tesla Inc.",          type: "Stock", basePrice: 342.10,  vol: 0.0030, color: "#E82127", glyph: "T" },
+      { docId: "MSFT",  symbol: "MSFT",    name: "Microsoft Corp.",     type: "Stock", basePrice: 425.80,  vol: 0.0012, color: "#00A4EF", glyph: "M" },
+      { docId: "NVDA",  symbol: "NVDA",    name: "NVIDIA Corp.",        type: "Stock", basePrice: 138.60,  vol: 0.0028, color: "#76B900", glyph: "N" },
+      { docId: "AMZN",  symbol: "AMZN",    name: "Amazon.com Inc.",     type: "Stock", basePrice: 225.30,  vol: 0.0018, color: "#FF9900", glyph: "A" },
+      { docId: "GOOGL", symbol: "GOOGL",   name: "Alphabet Inc.",       type: "Stock", basePrice: 191.20,  vol: 0.0016, color: "#4285F4", glyph: "G" },
+      { docId: "META",  symbol: "META",    name: "Meta Platforms Inc.", type: "Stock", basePrice: 612.50,  vol: 0.0020, color: "#0668E1", glyph: "M" },
+      { docId: "BTC",   symbol: "BTC/USD", name: "Bitcoin",             type: "Crypto", basePrice: 67250,  vol: 0.0028, color: "#F7931A", glyph: "₿" },
+      { docId: "ETH",   symbol: "ETH/USD", name: "Ethereum",            type: "Crypto", basePrice: 3450,   vol: 0.0034, color: "#627EEA", glyph: "♦" },
+      { docId: "XRP",   symbol: "XRP/USD", name: "XRP",                 type: "Crypto", basePrice: 0.62,   vol: 0.0038, color: "#23292F", glyph: "✕" },
+      { docId: "LTC",   symbol: "LTC/USD", name: "Litecoin",            type: "Crypto", basePrice: 92.40,  vol: 0.0028, color: "#345D9D", glyph: "Ł" },
+      { docId: "SOL",   symbol: "SOL/USD", name: "Solana",              type: "Crypto", basePrice: 168.40, vol: 0.0042, color: "#14F195", glyph: "≡" },
+      { docId: "BNB",   symbol: "BNB/USD", name: "BNB",                 type: "Crypto", basePrice: 594.20, vol: 0.0032, color: "#F3BA2F", glyph: "⬡" },
+      { docId: "XAU",   symbol: "XAU/USD", name: "Gold Spot",           type: "Metal",  basePrice: 2650,   vol: 0.0018, color: "#D4AF37", glyph: "Au" }
+    ];
+
+    const assets = ASSET_LIST.map((a) => {
+      const asset = Object.assign({}, a, {
+        center: a.basePrice,
+        price: a.basePrice,
+        open: a.basePrice,
+        history: [],
+        updatedAt: null,
+        hasAdminPrice: false
+      });
+
+      let p = a.basePrice * (0.985 + Math.random() * 0.03);
+      for (let i = 0; i < 40; i++) {
+        p = p * (1 + (Math.random() - 0.5) * 2 * a.vol);
+        asset.history.push(p);
+      }
+      asset.price = asset.history[asset.history.length - 1];
+      asset.open = asset.history[0];
+      return asset;
+    });
+
+    function getAssetByDocId(docId) {
+      return assets.find((a) => a.docId === docId);
+    }
+
+    /* ---------- State ---------- */
+    let currentUser = null;
+    let currentUserData = {};
+    let unsubUser = null;
+    let unsubPrices = null;
+    let priceListenerStarted = false;
+
+    const state = {
+      tab: "all",
+      sort: "default"
+    };
+
+    const searchInput = document.getElementById("marketSearch");
+
+    /* ---------- Auth ---------- */
+    auth.onAuthStateChanged((user) => {
+      if (!user) { window.location.href = "login.html"; return; }
+      if (user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+        window.location.href = "admin.html";
+        return;
+      }
+
+      currentUser = user;
+      document.getElementById("drawerEmail").textContent = user.email || "";
+
+      if (unsubUser) unsubUser();
+      unsubUser = db.collection("users").doc(user.uid).onSnapshot((snap) => {
+        if (!snap.exists) return;
+        currentUserData = snap.data();
+        renderShell();
+        updatePortfolioSummary();
+        if (detailDocId) {
+          updateDetailHoldings();
+          updateDetailEstimate();
+        }
+      });
+
+      if (!priceListenerStarted) {
+        priceListenerStarted = true;
+        startPriceListener();
+      }
+    });
+
+    function renderShell() {
+      const suspended = currentUserData && currentUserData.suspended === true;
+      document.getElementById("appContent").classList.toggle("hidden", suspended);
+      document.getElementById("topbar").classList.toggle("hidden", suspended);
+      document.getElementById("blockScreen").classList.toggle("hidden", !suspended);
+      if (suspended) closeDrawer();
+    }
+
+    /* ---------- Admin Price Listener ---------- */
+    function startPriceListener() {
+      if (unsubPrices) unsubPrices();
+      unsubPrices = db.collection("stockPrices").onSnapshot((qs) => {
+        const map = {};
+        qs.forEach((d) => {
+          const data = d.data() || {};
+          const p = Number(data.price);
+          if (!isNaN(p) && p > 0) {
+            map[d.id] = { price: p, updatedAt: data.updatedAt || null };
+          }
+        });
+
+        assets.forEach((a) => {
+          const c = map[a.docId];
+          const oldCenter = a.center;
+          if (c) {
+            const changed = Math.abs(oldCenter - c.price) > 1e-9;
+            a.center = c.price;
+            a.updatedAt = c.updatedAt;
+            a.hasAdminPrice = true;
+            if (changed) {
+              a.price = c.price * (0.997 + Math.random() * 0.006);
+              a.history.push(a.price);
+              if (a.history.length > 48) a.history.shift();
+            }
+          } else {
+            a.center = a.basePrice;
+            a.updatedAt = null;
+            a.hasAdminPrice = false;
+          }
+        });
+
+        renderMarketList();
+        renderTopMovers();
+        updatePortfolioSummary();
+        if (detailDocId) updateDetailLive();
+      }, (err) => console.warn("stockPrices listener error", err));
+    }
+
+    /* ---------- Portfolio Summary ---------- */
+    function updatePortfolioSummary() {
+      if (!currentUserData) return;
+      const code = accountCode();
+      const balance = Number(currentUserData.balance || 0);
+      const holdings = currentUserData.holdings || {};
+
+      let totalVal = 0, totalCost = 0;
+      Object.keys(holdings).forEach((key) => {
+        const h = holdings[key];
+        const shares = Number((h && h.shares) || 0);
+        if (shares <= 0) return;
+        const asset = assets.find((a) => a.symbol === key);
+        const price = asset ? asset.price : 0;
+        totalVal += shares * price;
+        totalCost += shares * Number((h && h.avgPrice) || 0);
+      });
+
+      const pl = totalVal - totalCost;
+      document.getElementById("pfCash").textContent = formatMoney(balance, code);
+      document.getElementById("pfHoldings").textContent = formatMoney(totalVal, code);
+      const plEl = document.getElementById("pfPl");
+      plEl.textContent = (pl >= 0 ? "+" : "") + formatMoney(pl, code);
+      plEl.style.color = pl >= 0 ? "var(--accent)" : "var(--danger)";
+    }
+
+    /* ---------- Sparkline Drawing ---------- */
+    function drawSparkline(canvasEl, history, up) {
+      if (!canvasEl) return;
+      const ctx = canvasEl.getContext("2d");
+      const w = canvasEl.width;
+      const h = canvasEl.height;
+      ctx.clearRect(0, 0, w, h);
+      const pts = history.slice(-30);
+      if (pts.length < 2) return;
+      const min = Math.min(...pts);
+      const max = Math.max(...pts);
+      const range = (max - min) || 1;
+      ctx.beginPath();
+      pts.forEach((p, i) => {
+        const x = (i / (pts.length - 1)) * (w - 2) + 1;
+        const y = h - ((p - min) / range) * (h - 4) - 2;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = up ? "#DBFF00" : "#E5484D";
+      ctx.lineWidth = 1.6;
+      ctx.lineJoin = "round";
+      ctx.stroke();
+    }
+
+    function redrawAllSparklines() {
+      assets.forEach((a) => {
+        const up = changePct(a) >= 0;
+        const c1 = document.querySelector(`canvas[data-spark="${a.docId}"]`);
+        if (c1) drawSparkline(c1, a.history, up);
+        const c2 = document.querySelector(`canvas[data-mspark="${a.docId}"]`);
+        if (c2) drawSparkline(c2, a.history, up);
+      });
+    }
+
+    /* ---------- Market List ---------- */
+    function renderMarketList() {
+      const listEl = document.getElementById("assetList");
+      const q = (searchInput.value || "").trim().toLowerCase();
+
+      let filtered = assets.filter((a) => {
+        if (state.tab === "stocks" && a.type !== "Stock") return false;
+        if (state.tab === "crypto" && a.type !== "Crypto") return false;
+        if (state.tab === "metals" && a.type !== "Metal") return false;
+        if (q) {
+          const hay = (a.symbol + " " + a.name + " " + a.type).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (state.sort === "price") filtered.sort((a, b) => b.price - a.price);
+      else if (state.sort === "change") filtered.sort((a, b) => changePct(b) - changePct(a));
+      else if (state.sort === "name") filtered.sort((a, b) => a.name.localeCompare(b.name));
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="card"><p class="text-muted">No markets match your search.</p></div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((a) => {
+        const textColor = (a.docId === "BNB" || a.docId === "SOL") ? "#102C40" : "#fff";
+        return `
+          <div class="asset-row" data-docid="${a.docId}">
+            <div class="asset-left">
+              <div class="asset-icon" style="background:${a.color};color:${textColor};">${a.glyph}</div>
+              <div>
+                <div class="asset-sym">${a.symbol}</div>
+                <div class="asset-name">${a.name} · ${a.type}</div>
+              </div>
+            </div>
+            <div class="asset-mid">
+              <canvas class="asset-spark" data-spark="${a.docId}" width="66" height="26"></canvas>
+            </div>
+            <div class="asset-right">
+              <div class="asset-price" data-price="${a.docId}">${fmtPrice(a.price)}</div>
+              <div class="asset-change up" data-change="${a.docId}">+0.00%</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      updateAssetRowsUI();
+      redrawAllSparklines();
+
+      listEl.querySelectorAll(".asset-row").forEach((row) => {
+        row.addEventListener("click", () => openDetail(row.dataset.docid));
+      });
+    }
+
+    function updateAssetRowsUI() {
+      assets.forEach((a) => {
+        const priceEl = document.querySelector(`[data-price="${a.docId}"]`);
+        const chgEl = document.querySelector(`[data-change="${a.docId}"]`);
+        if (!priceEl || !chgEl) return;
+        const chg = changePct(a);
+        const up = chg >= 0;
+        priceEl.textContent = fmtPrice(a.price);
+        chgEl.textContent = (up ? "+" : "") + chg.toFixed(2) + "%";
+        chgEl.className = "asset-change " + (up ? "up" : "down");
+      });
+    }
+
+    /* ---------- Top Movers ---------- */
+    function renderTopMovers() {
+      const box = document.getElementById("topMovers");
+      const sorted = assets.slice().sort((a, b) => changePct(b) - changePct(a));
+      const gainers = sorted.slice(0, 3);
+      const losers = sorted.slice(-3).reverse();
+      const combined = gainers.concat(losers);
+
+      box.innerHTML = combined.map((a) => {
+        const chg = changePct(a);
+        const up = chg >= 0;
+        const textColor = (a.docId === "BNB" || a.docId === "SOL") ? "#102C40" : "#fff";
+        return `
+          <div class="mover-card" data-docid="${a.docId}">
+            <div class="mover-top">
+              <span class="mover-sym">${a.symbol.split("/")[0]}</span>
+              <span class="asset-icon" style="width:24px;height:24px;font-size:0.62rem;background:${a.color};color:${textColor};">${a.glyph}</span>
+            </div>
+            <div class="mover-price" data-mprice="${a.docId}">${fmtPrice(a.price)}</div>
+            <div class="mover-chg ${up ? "up" : "down"}" data-mchange="${a.docId}">${up ? "+" : ""}${chg.toFixed(2)}%</div>
+            <canvas class="mover-spark" data-mspark="${a.docId}" width="114" height="28"></canvas>
+          </div>
+        `;
+      }).join("");
+
+      box.querySelectorAll(".mover-card").forEach((card) => {
+        card.addEventListener("click", () => openDetail(card.dataset.docid));
+      });
+
+      redrawAllSparklines();
+    }
+
+    function updateTopMoversUI() {
+      assets.forEach((a) => {
+        const priceEl = document.querySelector(`[data-mprice="${a.docId}"]`);
+        const chgEl = document.querySelector(`[data-mchange="${a.docId}"]`);
+        if (!priceEl || !chgEl) return;
+        const chg = changePct(a);
+        const up = chg >= 0;
+        priceEl.textContent = fmtPrice(a.price);
+        chgEl.textContent = (up ? "+" : "") + chg.toFixed(2) + "%";
+        chgEl.className = "mover-chg " + (up ? "up" : "down");
+      });
+      redrawAllSparklines();
+    }
+
+    /* ---------- Event Listeners: Search, Tabs, Sort ---------- */
+    searchInput.addEventListener("input", renderMarketList);
+
+    document.getElementById("tabPills").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab-pill");
+      if (!btn) return;
+      document.querySelectorAll(".tab-pill").forEach((b) => b.classList.toggle("active", b === btn));
+      state.tab = btn.dataset.tab;
+      renderMarketList();
+    });
+
+    document.querySelectorAll(".sort-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".sort-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        state.sort = btn.dataset.sort;
+        renderMarketList();
+      });
+    });
+
+    /* =========================================================
+       DETAIL MODAL
+       ========================================================= */
+    const detailModal = document.getElementById("detailModal");
+    const detailCanvas = document.getElementById("detailChart");
+    const detailWrap = document.getElementById("detailChartWrap");
+    const dCtx = detailCanvas.getContext("2d");
+    const dAmount = document.getElementById("dAmount");
+    const dEstimate = document.getElementById("dEstimate");
+    const dSubmitBtn = document.getElementById("dSubmitBtn");
+    const dSellAllBtn = document.getElementById("dSellAllBtn");
+    const dBuyTab = document.getElementById("dBuyTab");
+    const dSellTab = document.getElementById("dSellTab");
+
+    let detailDocId = null;
+    let detailMode = "buy";
+    let detailCandles = [];
+
+    function getOwnedShares(symbol) {
+      const h = (currentUserData && currentUserData.holdings) || {};
+      return h[symbol] ? Number(h[symbol].shares || 0) : 0;
+    }
+
+    function generateDetailCandles(asset) {
+      const count = 36;
+      const arr = [];
+      let price = asset.price * (0.97 + Math.random() * 0.04);
+      for (let i = 0; i < count; i++) {
+        const drift = (Math.random() - 0.47) * asset.vol * price;
+        const open = price;
+        const close = Math.max(0.0001, open + drift + (Math.random() - 0.5) * asset.vol * price);
+        const wickUp = Math.random() * asset.vol * 0.5 * price;
+        const wickDown = Math.random() * asset.vol * 0.5 * price;
+        const high = Math.max(open, close) + wickUp;
+        const low = Math.min(open, close) - wickDown;
+        const volume = 60 + Math.random() * 400;
+        arr.push({ open, high, low, close, volume });
+        price = close;
+      }
+      arr[arr.length - 1].close = asset.price;
+      arr[arr.length - 1].high = Math.max(arr[arr.length - 1].high, asset.price);
+      arr[arr.length - 1].low = Math.min(arr[arr.length - 1].low, asset.price);
+      return arr;
+    }
+
+    function openDetail(docId) {
+      const asset = getAssetByDocId(docId);
+      if (!asset) return;
+
+      detailDocId = docId;
+      detailMode = "buy";
+      detailCandles = generateDetailCandles(asset);
+      dAmount.value = "";
+      document.querySelectorAll("#dPercentRow .dm-percent-btn").forEach((b) => b.classList.remove("active"));
+
+      document.getElementById("dSymbol").textContent = asset.symbol;
+      document.getElementById("dName").textContent = `${asset.name} · ${asset.type}`;
+      setDetailMode("buy");
+
+      detailModal.classList.add("show");
+      document.body.style.overflow = "hidden";
+
+      setTimeout(() => {
+        resizeDetailCanvas();
+        drawDetailChart();
+      }, 30);
+
+      updateDetailLive();
+      updateDetailHoldings();
+      updateDetailEstimate();
+    }
+
+    function closeDetail() {
+      detailModal.classList.remove("show");
+      document.body.style.overflow = "";
+      detailDocId = null;
+    }
+
+    document.getElementById("dClose").addEventListener("click", closeDetail);
+    detailModal.addEventListener("click", (e) => { if (e.target === detailModal) closeDetail(); });
+
+    function resizeDetailCanvas() {
+      const rect = detailWrap.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      detailCanvas.width = Math.round(rect.width * dpr);
+      detailCanvas.height = Math.round(rect.height * dpr);
+      dCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function calcMA(period) {
+      const result = [];
+      let sum = 0;
+      for (let i = 0; i < detailCandles.length; i++) {
+        sum += detailCandles[i].close;
+        if (i >= period) sum -= detailCandles[i - period].close;
+        result.push(i >= period - 1 ? sum / period : null);
+      }
+      return result;
+    }
+
+    function drawDetailChart() {
+      const rect = detailWrap.getBoundingClientRect();
+      const W = rect.width;
+      const H = rect.height;
+      if (W <= 0 || H <= 0 || !detailCandles.length) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      if (detailCanvas.width !== Math.round(W * dpr) || detailCanvas.height !== Math.round(H * dpr)) {
+        detailCanvas.width = Math.round(W * dpr);
+        detailCanvas.height = Math.round(H * dpr);
+        dCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      dCtx.clearRect(0, 0, W, H);
+      dCtx.fillStyle = "#0B1F2F";
+      dCtx.fillRect(0, 0, W, H);
+
+      const padLeft = 6;
+      const padRight = 52;
+      const padTop = 8;
+      const padBottom = 16;
+      const volH = 30;
+
+      const plotW = W - padLeft - padRight;
+      const priceAreaH = H - padTop - padBottom - volH - 6;
+      const volTop = padTop + priceAreaH + 6;
+
+      let minP = Infinity, maxP = -Infinity, maxVol = 0;
+      detailCandles.forEach((c) => {
+        if (c.low < minP) minP = c.low;
+        if (c.high > maxP) maxP = c.high;
+        if (c.volume > maxVol) maxVol = c.volume;
+      });
+
+      const range = maxP - minP || 1;
+      minP -= range * 0.08;
+      maxP += range * 0.08;
+      const finalRange = maxP - minP;
+
+      const priceToY = (p) => padTop + ((maxP - p) / finalRange) * priceAreaH;
+
+      dCtx.font = "9px Inter, sans-serif";
+      dCtx.textBaseline = "middle";
+      dCtx.textAlign = "left";
+      for (let i = 0; i <= 4; i++) {
+        const p = maxP - (finalRange * i) / 4;
+        const y = priceToY(p);
+        dCtx.strokeStyle = "rgba(241,250,252,0.055)";
+        dCtx.lineWidth = 1;
+        dCtx.beginPath();
+        dCtx.moveTo(padLeft, y);
+        dCtx.lineTo(W - padRight, y);
+        dCtx.stroke();
+        dCtx.fillStyle = "#7E9BB0";
+        dCtx.fillText(fmtPrice(p), W - padRight + 5, y);
+      }
+
+      const slot = plotW / detailCandles.length;
+      const bodyW = Math.max(2.5, Math.min(8, slot * 0.6));
+
+      detailCandles.forEach((c, i) => {
+        const cx = padLeft + i * slot + slot / 2;
+        const up = c.close >= c.open;
+        const barH = maxVol > 0 ? (c.volume / maxVol) * volH : 0;
+        dCtx.fillStyle = up ? "rgba(219,255,0,0.3)" : "rgba(229,72,77,0.3)";
+        dCtx.fillRect(cx - bodyW / 2, volTop + (volH - barH), bodyW, barH);
+      });
+
+      const ma7 = calcMA(7);
+      dCtx.beginPath();
+      let started = false;
+      ma7.forEach((val, i) => {
+        if (val === null) return;
+        const cx = padLeft + i * slot + slot / 2;
+        const y = priceToY(val);
+        if (!started) { dCtx.moveTo(cx, y); started = true; }
+        else dCtx.lineTo(cx, y);
+      });
+      dCtx.strokeStyle = "rgba(241,250,252,0.6)";
+      dCtx.lineWidth = 1.2;
+      dCtx.stroke();
+
+      detailCandles.forEach((c, i) => {
+        const cx = padLeft + i * slot + slot / 2;
+        const up = c.close >= c.open;
+        const color = up ? "#DBFF00" : "#E5484D";
+
+        const yHigh = priceToY(c.high);
+        const yLow = priceToY(c.low);
+        const yOpen = priceToY(c.open);
+        const yClose = priceToY(c.close);
+
+        dCtx.strokeStyle = color;
+        dCtx.lineWidth = 1.1;
+        dCtx.beginPath();
+        dCtx.moveTo(cx, yHigh);
+        dCtx.lineTo(cx, yLow);
+        dCtx.stroke();
+
+        const top = Math.min(yOpen, yClose);
+        const bodyH = Math.max(1.3, Math.abs(yClose - yOpen));
+        dCtx.fillStyle = up ? "rgba(219,255,0,0.9)" : "rgba(229,72,77,0.9)";
+        dCtx.fillRect(cx - bodyW / 2, top, bodyW, bodyH);
+      });
+    }
+
+    function updateDetailLive() {
+      if (!detailDocId) return;
+      const asset = getAssetByDocId(detailDocId);
+      if (!asset) return;
+
+      const chg = changePct(asset);
+      const up = chg >= 0;
+
+      document.getElementById("dPrice").textContent = fmtPrice(asset.price);
+      const chgEl = document.getElementById("dChange");
+      chgEl.textContent = (up ? "+" : "") + chg.toFixed(2) + "%";
+      chgEl.className = "dm-change " + (up ? "up" : "down");
+      document.getElementById("dUpdated").textContent = relUpdated(asset);
+
+      if (detailCandles.length) {
+        const last = detailCandles[detailCandles.length - 1];
+        last.close = asset.price;
+        if (asset.price > last.high) last.high = asset.price;
+        if (asset.price < last.low) last.low = asset.price;
+        drawDetailChart();
+      }
+
+      updateDetailHoldings();
+      updateDetailEstimate();
+    }
+
+    function updateDetailHoldings() {
+      if (!detailDocId) return;
+      const asset = getAssetByDocId(detailDocId);
+      if (!asset || !currentUserData) return;
+
+      const owned = getOwnedShares(asset.symbol);
+      const value = owned * asset.price;
+      const box = document.getElementById("dHoldings");
+      if (owned > 0) {
+        const h = (currentUserData.holdings || {})[asset.symbol] || {};
+        box.innerHTML = `You own <strong>${fmtShares(owned)} ${asset.symbol}</strong> · Value <strong>${formatMoney(value, accountCode())}</strong> · Avg ${fmtPrice(h.avgPrice || 0)}`;
+      } else {
+        box.innerHTML = `You don't own any <strong>${asset.symbol}</strong> yet.`;
+      }
+    }
+
+    function setDetailMode(mode) {
+      detailMode = mode;
+      dBuyTab.classList.toggle("active", mode === "buy");
+      dSellTab.classList.toggle("active", mode === "sell");
+
+      dSubmitBtn.textContent = mode === "buy" ? "Buy Now" : "Sell Now";
+      dSubmitBtn.className = mode === "buy" ? "btn btn-primary" : "btn btn-danger";
+      dSellAllBtn.style.display = mode === "sell" ? "inline-flex" : "none";
+
+      document.querySelectorAll("#dPercentRow .dm-percent-btn").forEach((b) => b.classList.remove("active"));
+      dAmount.value = "";
+      updateDetailEstimate();
+    }
+
+    dBuyTab.addEventListener("click", () => setDetailMode("buy"));
+    dSellTab.addEventListener("click", () => setDetailMode("sell"));
+
+    function updateDetailEstimate() {
+      if (!detailDocId) return;
+      const asset = getAssetByDocId(detailDocId);
+      if (!asset || !currentUserData) return;
+
+      const amt = Number(dAmount.value) || 0;
+      const shares = asset.price > 0 ? amt / asset.price : 0;
+      const owned = getOwnedShares(asset.symbol);
+      const bal = Number(currentUserData.balance || 0);
+
+      if (detailMode === "buy") {
+        dEstimate.textContent = `≈ ${shares.toFixed(6)} ${asset.symbol} · Balance ${formatMoney(bal, accountCode())}`;
+        dSubmitBtn.disabled = !(amt > 0 && amt <= bal + 1e-9);
+      } else {
+        const ownedVal = owned * asset.price;
+        dEstimate.textContent = `≈ ${shares.toFixed(6)} ${asset.symbol} · You own ${fmtShares(owned)} (${formatMoney(ownedVal, accountCode())})`;
+        dSubmitBtn.disabled = !(amt > 0 && shares <= owned + 1e-8);
+      }
+    }
+
+    dAmount.addEventListener("input", () => {
+      document.querySelectorAll("#dPercentRow .dm-percent-btn").forEach((b) => b.classList.remove("active"));
+      updateDetailEstimate();
+    });
+
+    document.querySelectorAll("#dPercentRow .dm-percent-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!detailDocId || !currentUserData) return;
+        const asset = getAssetByDocId(detailDocId);
+        if (!asset) return;
+        document.querySelectorAll("#dPercentRow .dm-percent-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const pct = parseFloat(btn.dataset.pct);
+
+        if (detailMode === "buy") {
+          const amt = Number(currentUserData.balance || 0) * pct;
+          dAmount.value = amt.toFixed(2);
+        } else {
+          const owned = getOwnedShares(asset.symbol);
+          const amt = owned * asset.price * pct;
+          dAmount.value = amt.toFixed(2);
+        }
+        updateDetailEstimate();
+      });
+    });
+
+    dSellAllBtn.addEventListener("click", () => {
+      if (!detailDocId) return;
+      const asset = getAssetByDocId(detailDocId);
+      if (!asset) return;
+      const owned = getOwnedShares(asset.symbol);
+      if (owned <= 0) return toast("You don't own this asset.");
+      dAmount.value = (owned * asset.price).toFixed(2);
+      updateDetailEstimate();
+    });
+
+    dSubmitBtn.addEventListener("click", async () => {
+      if (!detailDocId || !currentUser || !currentUserData) return;
+      const asset = getAssetByDocId(detailDocId);
+      if (!asset) return;
+
+      const amount = Number(dAmount.value);
+      if (!(amount > 0)) return toast("Enter a valid amount.");
+
+      const ref = db.collection("users").doc(currentUser.uid);
+      dSubmitBtn.disabled = true;
+      const oldText = dSubmitBtn.textContent;
+      dSubmitBtn.textContent = "Processing...";
+
+      try {
+        if (detailMode === "buy") {
+          const shares = amount / asset.price;
+          await db.runTransaction(async (tx) => {
+            const snap = await tx.get(ref);
+            if (!snap.exists) throw new Error("User not found.");
+            const data = snap.data();
+            const bal = Number(data.balance || 0);
+            if (amount > bal) throw new Error("Insufficient balance.");
+
+            const holdings = Object.assign({}, data.holdings || {});
+            const prev = holdings[asset.symbol] || { shares: 0, avgPrice: 0 };
+            const prevShares = Number(prev.shares || 0);
+            const prevAvg = Number(prev.avgPrice || 0);
+            const total = prevShares + shares;
+            const newAvg = total > 0 ? ((prevShares * prevAvg) + (shares * asset.price)) / total : asset.price;
+
+            holdings[asset.symbol] = { shares: total, avgPrice: newAvg };
+            tx.update(ref, { balance: bal - amount, holdings });
+          });
+          toast(`Bought ${shares.toFixed(6)} ${asset.symbol} for ${formatMoney(amount, accountCode())}`);
+          fireTradeFlash("BUY", `${shares.toFixed(6)} ${asset.symbol}`);
+        } else {
+          const shares = amount / asset.price;
+          await db.runTransaction(async (tx) => {
+            const snap = await tx.get(ref);
+            if (!snap.exists) throw new Error("User not found.");
+            const data = snap.data();
+            const bal = Number(data.balance || 0);
+            const holdings = Object.assign({}, data.holdings || {});
+            const prev = holdings[asset.symbol];
+            if (!prev || Number(prev.shares || 0) <= 0) throw new Error("You don't own this asset.");
+            const owned = Number(prev.shares);
+            if (shares > owned + 1e-8) throw new Error("You don't own enough shares.");
+
+            const proceeds = shares * asset.price;
+            const remaining = owned - shares;
+            if (remaining <= 1e-8) delete holdings[asset.symbol];
+            else holdings[asset.symbol] = { shares: remaining, avgPrice: Number(prev.avgPrice || 0) };
+
+            tx.update(ref, { balance: bal + proceeds, holdings });
+          });
+          toast(`Sold ${shares.toFixed(6)} ${asset.symbol} for ${formatMoney(amount, accountCode())}`);
+          fireTradeFlash("SELL", `${shares.toFixed(6)} ${asset.symbol}`);
+        }
+
+        dAmount.value = "";
+        document.querySelectorAll("#dPercentRow .dm-percent-btn").forEach((b) => b.classList.remove("active"));
+        updateDetailEstimate();
+      } catch (err) {
+        console.error(err);
+        toast(err.message || "Trade failed. Please try again.");
+      } finally {
+        dSubmitBtn.disabled = false;
+        dSubmitBtn.textContent = oldText;
+        updateDetailEstimate();
+      }
+    });
+
+    /* ---------- Live Tick ---------- */
+    function tickAssets() {
+      assets.forEach((a) => {
+        const noise = (Math.random() - 0.5) * a.vol * a.center * 0.35;
+        a.price = Math.max(0.0001, a.price + (a.center - a.price) * 0.08 + noise);
+        a.history.push(a.price);
+        if (a.history.length > 48) a.history.shift();
+      });
+
+      updateAssetRowsUI();
+      updateTopMoversUI();
+      updatePortfolioSummary();
+      if (detailDocId) updateDetailLive();
+    }
+
+    /* ---------- Init ---------- */
+    renderMarketList();
+    renderTopMovers();
+    window.addEventListener("resize", () => {
+      if (detailDocId) {
+        resizeDetailCanvas();
+        drawDetailChart();
+      }
+    });
+
+    setInterval(tickAssets, 1400);
+    setInterval(() => { if (detailDocId) updateDetailLive(); }, 30000);
+  </script>
+</body>
+</html>
