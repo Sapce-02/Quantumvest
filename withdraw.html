@@ -8,7 +8,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
   <style>
-    /* ---------- Balance Hero ---------- */
     .wd-hero {
       position: relative;
       background: linear-gradient(135deg, #1A3E56 0%, #16354C 52%, #122E45 100%);
@@ -57,7 +56,6 @@
     }
     @keyframes qv-blink { 0%,100%{opacity:1;} 50%{opacity:.3;} }
 
-    /* ---------- Stats Strip ---------- */
     .stats-strip {
       display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
       margin-bottom: 14px;
@@ -79,7 +77,6 @@
     .stat-val.accent { color: var(--accent); }
     .stat-val.warn { color: var(--warning); }
 
-    /* ---------- Withdraw Form Card ---------- */
     .form-card {
       background: var(--bg-card);
       border: 1px solid rgba(255,255,255,0.05);
@@ -92,7 +89,6 @@
       margin-bottom: 14px;
     }
 
-    /* Method tabs */
     .method-tabs {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
       margin-bottom: 16px;
@@ -123,7 +119,6 @@
     }
     .method-tab svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; }
 
-    /* Amount input */
     .amount-wrap {
       position: relative;
       margin-bottom: 8px;
@@ -173,7 +168,6 @@
       color: var(--accent);
     }
 
-    /* Summary box */
     .summary-box {
       background: rgba(219,255,0,0.06);
       border: 1px solid rgba(219,255,0,0.18);
@@ -197,12 +191,39 @@
     .summary-row.total .s-lbl { color: var(--soft-white); font-weight: 700; }
     .summary-row.total .s-val { color: var(--accent); font-size: 1.05rem; font-weight: 800; }
 
+    .code-field-wrap {
+      margin-bottom: 14px;
+      padding-top: 4px;
+      border-top: 1px dashed var(--border-color);
+    }
+    .code-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid rgba(219,255,0,0.35);
+      border-radius: 10px;
+      padding: 14px;
+      color: var(--accent);
+      font-family: monospace;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      outline: none;
+    }
+    .code-input:focus { border-color: var(--accent); }
+    .code-input::placeholder { color: #6F8A9B; font-family: Inter, sans-serif; font-size: 0.85rem; font-weight: 500; letter-spacing: 0; text-transform: none; }
+    .code-hint {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+      line-height: 1.45;
+    }
+
     .wd-note {
       font-size: 0.72rem; color: var(--text-muted);
       margin-top: 10px; line-height: 1.5; text-align: center;
     }
 
-    /* ---------- History ---------- */
     .history-card {
       background: var(--bg-card);
       border: 1px solid rgba(255,255,255,0.05);
@@ -294,7 +315,6 @@
   <main class="app-container" id="appContent">
     <div class="breadcrumb"><a href="dashboard.html">Dashboard</a> / Withdraw</div>
 
-    <!-- BALANCE HERO -->
     <div class="wd-hero">
       <div class="wd-hero-top">
         <span class="wd-hero-label">Available Balance</span>
@@ -304,7 +324,6 @@
       <div class="wd-hero-foot">Withdrawals are processed after admin approval</div>
     </div>
 
-    <!-- STATS STRIP -->
     <div class="stats-strip">
       <div class="stat-cell">
         <div class="stat-lbl">Total Withdrawn</div>
@@ -316,7 +335,6 @@
       </div>
     </div>
 
-    <!-- FORM -->
     <div class="form-card">
       <div class="form-title">Request Withdrawal</div>
 
@@ -372,12 +390,20 @@
           </div>
         </div>
 
+        <!-- WITHDRAWAL CODE — LAST FIELD BEFORE SUBMIT -->
+        <div class="code-field-wrap">
+          <label for="wdCode" style="display:block;font-size:0.84rem;font-weight:700;color:var(--soft-white);margin-bottom:6px;">
+            Withdrawal Code <span class="text-accent">*</span>
+          </label>
+          <input type="text" id="wdCode" class="code-input" placeholder="Enter code from admin (e.g. QV-8F2K9A1X)" autocomplete="off" />
+          <div class="code-hint">Single-use code provided by the administrator. Required to complete withdrawal.</div>
+        </div>
+
         <button type="submit" class="btn btn-primary" id="wdSubmitBtn">Submit Withdrawal Request</button>
         <p class="wd-note">Your balance will be deducted once the administrator approves this request.</p>
       </form>
     </div>
 
-    <!-- HISTORY -->
     <div class="card-label" style="margin: 4px 0 8px;">My Withdrawal Requests</div>
     <div class="history-card">
       <div id="withdrawHistory">
@@ -385,7 +411,6 @@
       </div>
     </div>
 
-    <!-- BOTTOM NAV -->
     <nav class="bottom-nav">
       <a href="dashboard.html" class="bottom-nav-item">
         <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
@@ -431,17 +456,15 @@
     const db = firebase.firestore();
     const ADMIN_EMAIL = "ghhtbv33@gmail.com";
 
-    /* ---------- Toast ---------- */
     let toastTimer;
     function toast(msg) {
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2800);
     }
 
-    /* ---------- Drawer + Logout ---------- */
     const drawer = document.getElementById("drawer");
     const drawerOverlay = document.getElementById("drawerOverlay");
     function openDrawer() { drawer.classList.add("open"); drawerOverlay.classList.add("open"); }
@@ -454,7 +477,6 @@
     document.getElementById("logoutBtn").addEventListener("click", logout);
     document.getElementById("blockLogoutBtn").addEventListener("click", logout);
 
-    /* ---------- Helpers ---------- */
     function formatMoney(value) {
       const n = Number(value || 0);
       const code = (profile && profile.currency) ? profile.currency : "USD";
@@ -481,7 +503,6 @@
       } catch (e) { return "$"; }
     }
 
-    /* ---------- Payment Methods ---------- */
     const DETAIL_FIELDS = {
       "Bank Transfer": [
         { id: "bankName", label: "Bank Name", placeholder: "e.g. First National Bank", type: "text" },
@@ -523,7 +544,6 @@
       });
     });
 
-    /* ---------- Quick Percent ---------- */
     const wdAmountInput = document.getElementById("wdAmount");
     const pctBtns = document.querySelectorAll(".pct-btn");
 
@@ -550,7 +570,6 @@
       document.getElementById("sumReceive").textContent = formatMoney(amt);
     }
 
-    /* ---------- State ---------- */
     let currentUser = null;
     let profile = null;
     let unsubUser = null;
@@ -626,7 +645,7 @@
         row.innerHTML = `
           <div class="req-left">
             <div class="req-amt">${formatMoney(r.amount)}</div>
-            <div class="req-meta">${fmtDate(r.createdAt)} · ${r.method || "—"}</div>
+            <div class="req-meta">${fmtDate(r.createdAt)} · ${r.method || "—"}${r.withdrawalCode ? ` · Code: ${r.withdrawalCode}` : ""}</div>
           </div>
           <span class="badge ${badgeClass}">${statusLabel}</span>
         `;
@@ -634,17 +653,19 @@
       });
     }
 
-    /* ---------- Submit Withdrawal ---------- */
     document.getElementById("withdrawForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!currentUser || !profile) return toast("Please wait a moment and try again.");
 
       const amount = Number(wdAmountInput.value);
       const balance = Number(profile.balance || 0);
+      const codeInput = document.getElementById("wdCode");
+      const withdrawalCode = (codeInput.value || "").trim().toUpperCase();
       const btn = document.getElementById("wdSubmitBtn");
 
       if (!amount || amount <= 0) return toast("Enter a valid withdrawal amount.");
       if (amount > balance) return toast("Insufficient balance.");
+      if (!withdrawalCode) return toast("Enter your withdrawal code.");
 
       const fields = DETAIL_FIELDS[selectedMethod] || [];
       const details = {};
@@ -659,6 +680,24 @@
       btn.classList.add("loading");
 
       try {
+        // Validate code
+        const codeRef = db.collection("withdrawal_codes").doc(withdrawalCode);
+        const codeSnap = await codeRef.get();
+
+        if (!codeSnap.exists) {
+          throw new Error("Invalid withdrawal code.");
+        }
+        const codeData = codeSnap.data() || {};
+        if (codeData.status !== "active") {
+          throw new Error("This withdrawal code has already been used or is inactive.");
+        }
+        if (codeData.assignedEmail && codeData.assignedEmail.toLowerCase() !== (currentUser.email || "").toLowerCase()) {
+          throw new Error("This withdrawal code is assigned to another customer.");
+        }
+        if (codeData.assignedUid && codeData.assignedUid !== currentUser.uid) {
+          throw new Error("This withdrawal code is assigned to another customer.");
+        }
+
         await db.collection("withdrawRequests").add({
           uid: currentUser.uid,
           email: currentUser.email,
@@ -667,6 +706,7 @@
           method: selectedMethod,
           amount: amount,
           details: details,
+          withdrawalCode: withdrawalCode,
           status: "pending",
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
@@ -678,14 +718,13 @@
         updateSummary();
       } catch (err) {
         console.error(err);
-        toast("Could not submit request. Check your connection.");
+        toast(err.message || "Could not submit request.");
       } finally {
         btn.disabled = false;
         btn.classList.remove("loading");
       }
     });
 
-    /* ---------- Init ---------- */
     renderDetailFields();
     updateSummary();
   </script>
