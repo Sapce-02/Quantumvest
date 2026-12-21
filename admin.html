@@ -3,131 +3,1478 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Portal — QuantumVest</title>
+  <title>Admin Dashboard — QuantumVest</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
+  <style>
+    .admin-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    @media (min-width: 768px) {
+      .admin-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+    .stat-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .stat-value {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-top: 4px;
+    }
+    .admin-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .admin-tab {
+      flex: 0 0 auto;
+      background: var(--bg-card);
+      color: var(--soft-white);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .admin-tab.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+    .request-card {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+    .req-main { min-width: 0; flex: 1 1 240px; }
+    .req-side {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .req-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.72);
+      z-index: 3000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .modal-header h3 { font-size: 1.15rem; }
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .metric-row:last-of-type { border-bottom: none; }
+    .metric-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .metric-value {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+    .metric-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .metric-block {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .metric-block:last-of-type { border-bottom: none; }
+    .progress-fill { padding-left: 0; }
+
+    /* Markets tab */
+    .market-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .market-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .market-title { font-size: 0.95rem; font-weight: 800; color: var(--soft-white); }
+    .market-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
+    .market-status {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+    .market-status.manual {
+      background: rgba(219,255,0,0.14);
+      color: var(--accent);
+      border: 1px solid rgba(219,255,0,0.35);
+    }
+    .market-status.auto {
+      background: rgba(241,250,252,0.08);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+    }
+    .market-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .market-input {
+      flex: 1 1 130px;
+      min-width: 120px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--soft-white);
+      font-size: 0.88rem;
+      font-weight: 700;
+      outline: none;
+    }
+    .market-input:focus { border-color: var(--accent); }
+    .market-quick-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .quick-btn {
+      background: #0B1F2F;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .quick-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .quick-btn.up { color: var(--accent); border-color: rgba(219,255,0,0.35); }
+    .quick-btn.down { color: var(--danger); border-color: rgba(229,72,77,0.35); }
+    .market-meta { font-size: 0.7rem; color: var(--text-muted); margin-top: 8px; }
+
+    /* Withdrawal Codes */
+    .code-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .code-value {
+      font-family: monospace;
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      color: var(--accent);
+      word-break: break-all;
+    }
+    .code-meta {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .code-form-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 640px) {
+      .code-form-row { grid-template-columns: 1.2fr 1fr auto; align-items: end; }
+    }
+  </style>
 </head>
 <body>
 
-  <div class="auth-page">
-    <div class="auth-card" style="border-color: rgba(219,255,0,0.35);">
-      <div class="auth-logo">
-        <a href="index.html" class="brand-mark" style="width:46px;height:46px;font-size:1.3rem;">Q</a>
-        <h1>Admin Portal</h1>
-        <p>Restricted access — QuantumVest administrators only</p>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="admin.html" class="brand">
+        <span class="brand-mark">Q</span>
+        <span>Quantum<span class="text-accent">Vest</span></span>
+      </a>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="badge badge-active">Admin</span>
+        <button class="btn btn-secondary btn-sm" id="adminLogoutBtn">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top:18px;padding-bottom:60px;">
+    <div style="margin-bottom:16px;">
+      <h1 style="font-size:1.5rem;">Admin Dashboard</h1>
+      <p class="text-muted" style="font-size:0.9rem;">Manage customers, funds, requests, withdrawal codes, and market prices.</p>
+    </div>
+
+    <div class="admin-stats">
+      <div class="stat-card">
+        <div class="stat-label">Customers</div>
+        <div class="stat-value" id="statCustomers">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pending Deposits</div>
+        <div class="stat-value" id="statDeposits">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pending Withdrawals</div>
+        <div class="stat-value" id="statWithdrawals">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Suspended</div>
+        <div class="stat-value" id="statSuspended">0</div>
+      </div>
+    </div>
+
+    <div class="admin-tabs">
+      <button class="admin-tab active" data-tab="customers">Customers</button>
+      <button class="admin-tab" data-tab="deposits">Deposit Requests</button>
+      <button class="admin-tab" data-tab="withdrawals">Withdrawal Requests</button>
+      <button class="admin-tab" data-tab="codes">Withdrawal Codes</button>
+      <button class="admin-tab" data-tab="markets">Markets</button>
+    </div>
+
+    <!-- CUSTOMERS -->
+    <section id="tab-customers" class="tab-panel">
+      <div class="form-group" style="max-width:380px;">
+        <input type="text" id="customerSearch" class="form-control" placeholder="Search by name, email, or phone..." />
       </div>
 
-      <div class="alert alert-error" id="errorBox"></div>
-      <div class="alert alert-success" id="successBox"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Customer</th>
+              <th>Currency</th>
+              <th>Balance</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="customersBody">
+            <tr><td colspan="5" class="text-muted">Loading customers...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
-      <form id="adminLoginForm">
+    <!-- DEPOSITS -->
+    <section id="tab-deposits" class="tab-panel hidden">
+      <div id="depositsList">
+        <div class="card"><p class="text-muted">Loading deposit requests...</p></div>
+      </div>
+    </section>
+
+    <!-- WITHDRAWALS -->
+    <section id="tab-withdrawals" class="tab-panel hidden">
+      <div id="withdrawalsList">
+        <div class="card"><p class="text-muted">Loading withdrawal requests...</p></div>
+      </div>
+    </section>
+
+    <!-- WITHDRAWAL CODES -->
+    <section id="tab-codes" class="tab-panel hidden">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-label">Create Withdrawal Code</div>
+        <div class="code-form-row">
+          <div>
+            <label style="font-size:0.78rem;font-weight:700;color:var(--soft-white);display:block;margin-bottom:6px;">Code</label>
+            <input type="text" id="newCodeInput" class="form-control" placeholder="Leave blank to auto-generate (e.g. QV-8F2K9A1X)" style="text-transform:uppercase;font-family:monospace;letter-spacing:1px;" />
+          </div>
+          <div>
+            <label style="font-size:0.78rem;font-weight:700;color:var(--soft-white);display:block;margin-bottom:6px;">Assign To</label>
+            <select id="codeAssignEmail" class="form-control">
+              <option value="">Anyone (Any customer)</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="generateCodeBtn" style="width:auto;">Generate</button>
+            <button type="button" class="btn btn-primary btn-sm" id="createCodeBtn" style="width:auto;">Create Code</button>
+          </div>
+        </div>
+        <p class="text-muted" style="font-size:0.76rem;margin:0;">Single-use code. Customer enters it at the last step of withdrawal. Code becomes <strong>Used</strong> when you approve their withdrawal request.</p>
+      </div>
+
+      <div class="card-label" style="margin-bottom:10px;">All Withdrawal Codes</div>
+      <div id="codesList">
+        <div class="card"><p class="text-muted">Loading codes...</p></div>
+      </div>
+    </section>
+
+    <!-- MARKETS -->
+    <section id="tab-markets" class="tab-panel hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <input type="text" id="marketSearch" class="form-control" placeholder="Search markets..." style="max-width:320px;" />
+        <button class="btn btn-primary btn-sm" id="updateAllMarketsBtn" style="width:auto;">Update All</button>
+      </div>
+      <div id="marketsList">
+        <div class="card"><p class="text-muted">Loading markets...</p></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MANAGE CUSTOMER MODAL -->
+  <div class="modal-overlay hidden" id="manageModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="mName">Customer</h3>
+          <p id="mEmail" class="text-muted" style="font-size:0.82rem;word-break:break-all;"></p>
+        </div>
+        <button class="modal-close" id="mClose" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div id="mMeta" class="text-muted" style="font-size:0.82rem;margin-bottom:14px;"></div>
+
         <div class="form-group">
-          <label for="email">Admin Email</label>
-          <input type="email" id="email" class="form-control" placeholder="admin@example.com" required autocomplete="email" />
+          <label for="mAmount">Amount (customer currency)</label>
+          <input type="number" id="mAmount" class="form-control" placeholder="0.00" min="0" step="0.01" inputmode="decimal" />
+          <p class="text-muted" style="font-size:0.76rem;margin-top:6px;">
+            Enter an amount, then use + Add / - Remove on Balance or Profit Return below.
+          </p>
         </div>
 
-        <div class="form-group">
-          <label for="password">Password</label>
-          <input type="password" id="password" class="form-control" placeholder="Enter admin password" required autocomplete="current-password" />
+        <div class="metric-row">
+          <div>
+            <div class="metric-label">Balance</div>
+            <div class="metric-value" id="mBalance">$0.00</div>
+          </div>
+          <div class="metric-actions">
+            <button class="btn btn-success btn-sm" data-metric="balance" data-sign="1">+ Add</button>
+            <button class="btn btn-danger btn-sm" data-metric="balance" data-sign="-1">- Remove</button>
+          </div>
         </div>
 
-        <button type="submit" class="btn btn-primary" id="adminLoginBtn">Sign In as Admin</button>
-      </form>
+        <div class="metric-row">
+          <div>
+            <div class="metric-label">Profit Return</div>
+            <div class="metric-value" id="mProfit">$0.00</div>
+          </div>
+          <div class="metric-actions">
+            <button class="btn btn-success btn-sm" data-metric="profitReturn" data-sign="1">+ Add</button>
+            <button class="btn btn-danger btn-sm" data-metric="profitReturn" data-sign="-1">- Remove</button>
+          </div>
+        </div>
 
-      <div class="auth-footer">
-        <p style="font-size:0.8rem; color:var(--text-muted);">Unauthorized access is prohibited.</p>
-        <p style="margin-top:10px;">
-          <a href="login.html" style="font-size:0.85rem;">← Back to Customer Login</a>
-        </p>
+        <div class="metric-block">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="metric-label">Trading Progress</span>
+            <span class="text-accent" id="mTpVal">0%</span>
+          </div>
+          <div class="progress-track" style="margin-top:8px;">
+            <div class="progress-fill" id="mTpFill" style="width:0%"></div>
+          </div>
+          <div class="metric-actions" style="margin-top:10px;">
+            <button class="btn btn-danger btn-sm" id="mTpMinus">-5%</button>
+            <button class="btn btn-success btn-sm" id="mTpPlus">+5%</button>
+          </div>
+        </div>
+
+        <div class="metric-block">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="metric-label">Signal Strength</span>
+            <span class="text-accent" id="mSsVal">0%</span>
+          </div>
+          <div class="progress-track" style="margin-top:8px;">
+            <div class="progress-fill" id="mSsFill" style="width:0%"></div>
+          </div>
+          <div class="metric-actions" style="margin-top:10px;">
+            <button class="btn btn-danger btn-sm" id="mSsMinus">-5%</button>
+            <button class="btn btn-success btn-sm" id="mSsPlus">+5%</button>
+          </div>
+        </div>
+
+        <button class="btn btn-danger" id="mSuspendBtn" style="margin-top:8px;">Suspend Account</button>
       </div>
     </div>
   </div>
 
+  <!-- CONFIRM PRICE MODAL -->
+  <div class="modal-overlay hidden" id="confirmPriceModal">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="modal-header">
+        <div>
+          <h3>Confirm Price Update</h3>
+          <p class="text-muted" style="font-size:0.82rem;">This will update the price for all customers immediately.</p>
+        </div>
+        <button class="modal-close" id="cpClose">✕</button>
+      </div>
+      <div class="metric-value" id="cpSummary" style="margin-bottom:16px;"></div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-secondary btn-sm" id="cpCancel" style="flex:1;">Cancel</button>
+        <button class="btn btn-primary btn-sm" id="cpConfirm" style="flex:1;">Confirm Update</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="app.js"></script>
 
   <script>
-    const firebaseConfig = {
-      apiKey: "AIzaSyDFY5V4Ng4Q3TYhWsOmw6vEKAWGvAaNHkQ",
-      authDomain: "strak-6389d.firebaseapp.com",
-      projectId: "strak-6389d",
-      storageBucket: "strak-6389d.firebasestorage.app",
-      messagingSenderId: "295093918175",
-      appId: "1:295093918175:web:1c84a7b03e8d83168bcc6a"
-    };
+    const ADMIN_EMAIL_CHECK = "ghhtbv33@gmail.com";
 
-    firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
+    let customers = [];
+    let deposits = [];
+    let withdrawals = [];
+    let withdrawalCodes = [];
+    let managingUid = null;
+    let adminInitialized = false;
 
-    const ADMIN_EMAIL = "ghhtbv33@gmail.com";
+    const manageModal = document.getElementById("manageModal");
+    const mAmount = document.getElementById("mAmount");
+    const mSuspendBtn = document.getElementById("mSuspendBtn");
+    const customerSearch = document.getElementById("customerSearch");
 
-    const form = document.getElementById("adminLoginForm");
-    const emailInput = document.getElementById("email");
-    const passwordInput = document.getElementById("password");
-    const btn = document.getElementById("adminLoginBtn");
-    const errorBox = document.getElementById("errorBox");
-    const successBox = document.getElementById("successBox");
+    /* ---------- Admin Auth Guard ---------- */
+    QV.auth.onAuthStateChanged((user) => {
+      if (!user) {
+        window.location.href = "admin-login.html";
+        return;
+      }
 
-    function showError(msg) {
-      successBox.classList.remove("show");
-      errorBox.textContent = msg;
-      errorBox.classList.add("show");
-    }
+      if (!user.email || user.email.toLowerCase() !== ADMIN_EMAIL_CHECK) {
+        QV.auth.signOut().then(() => {
+          window.location.href = "admin-login.html";
+        });
+        return;
+      }
 
-    function showSuccess(msg) {
-      errorBox.classList.remove("show");
-      successBox.textContent = msg;
-      successBox.classList.add("show");
-    }
-
-    auth.onAuthStateChanged((user) => {
-      if (user && user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
-        window.location.href = "admin.html";
+      if (!adminInitialized) {
+        adminInitialized = true;
+        initAdmin();
       }
     });
 
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      errorBox.classList.remove("show");
-      successBox.classList.remove("show");
+    document.getElementById("adminLogoutBtn").addEventListener("click", async () => {
+      await QV.auth.signOut();
+      window.location.href = "admin-login.html";
+    });
 
-      const email = emailInput.value.trim().toLowerCase();
-      const password = passwordInput.value;
+    /* ---------- Init ---------- */
+    function initAdmin() {
+      QV.db.collection("users").onSnapshot((qs) => {
+        customers = [];
+        qs.forEach((doc) => {
+          const data = doc.data();
+          if (!data) return;
+          if (data.email && data.email.toLowerCase() === ADMIN_EMAIL_CHECK) return;
+          customers.push(Object.assign({ id: doc.id }, data));
+        });
 
-      if (!email || !password) return showError("Please enter your admin email and password.");
+        customers.sort((a, b) =>
+          String(a.fullName || a.email || "").localeCompare(String(b.fullName || b.email || ""))
+        );
 
-      if (email !== ADMIN_EMAIL.toLowerCase()) {
-        return showError("Access denied. This portal is for QuantumVest administrators only.");
+        renderCustomers();
+        renderStats();
+        populateCodeAssignDropdown();
+        if (managingUid) updateManageModal();
+      });
+
+      QV.db.collection("depositRequests").onSnapshot((qs) => {
+        deposits = [];
+        qs.forEach((doc) => deposits.push(Object.assign({ id: doc.id }, doc.data())));
+        sortRequests(deposits);
+        renderDeposits();
+        renderStats();
+      });
+
+      QV.db.collection("withdrawRequests").onSnapshot((qs) => {
+        withdrawals = [];
+        qs.forEach((doc) => withdrawals.push(Object.assign({ id: doc.id }, doc.data())));
+        sortRequests(withdrawals);
+        renderWithdrawals();
+        renderStats();
+      });
+
+      startCodesListener();
+      startMarketsListener();
+    }
+
+    function sortRequests(arr) {
+      arr.sort((a, b) => {
+        const ap = a.status === "pending" ? 0 : 1;
+        const bp = b.status === "pending" ? 0 : 1;
+        if (ap !== bp) return ap - bp;
+
+        const ta = a.createdAt && a.createdAt.toDate ? a.createdAt.toDate().getTime() : 0;
+        const tb = b.createdAt && b.createdAt.toDate ? b.createdAt.toDate().getTime() : 0;
+        return tb - ta;
+      });
+    }
+
+    /* ---------- Stats ---------- */
+    function renderStats() {
+      document.getElementById("statCustomers").textContent = customers.length;
+      document.getElementById("statDeposits").textContent =
+        deposits.filter((r) => r.status === "pending").length;
+      document.getElementById("statWithdrawals").textContent =
+        withdrawals.filter((r) => r.status === "pending").length;
+      document.getElementById("statSuspended").textContent =
+        customers.filter((c) => c.suspended === true).length;
+    }
+
+    /* ---------- Customers ---------- */
+    function renderCustomers() {
+      const tbody = document.getElementById("customersBody");
+      const q = (customerSearch.value || "").trim().toLowerCase();
+
+      const list = customers.filter((c) => {
+        if (!q) return true;
+        return (
+          String(c.fullName || "").toLowerCase().includes(q) ||
+          String(c.email || "").toLowerCase().includes(q) ||
+          String(c.phone || "").toLowerCase().includes(q)
+        );
+      });
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-muted">No customers found.</td></tr>`;
+        return;
       }
 
-      btn.disabled = true;
-      btn.textContent = "Signing in...";
+      tbody.innerHTML = list.map((c) => {
+        const currency = c.currency || "USD";
+        const suspended = c.suspended === true;
+        return `
+          <tr>
+            <td>
+              <strong>${QV.escapeHtml(c.fullName || "Customer")}</strong><br>
+              <span class="text-muted" style="font-size:0.78rem;">${QV.escapeHtml(c.email || "")}</span>
+            </td>
+            <td>${QV.escapeHtml(currency)}</td>
+            <td>${QV.fmtMoney(c.balance, currency)}</td>
+            <td><span class="badge ${suspended ? "badge-suspended" : "badge-active"}">${suspended ? "Suspended" : "Active"}</span></td>
+            <td>
+              <button class="btn btn-secondary btn-sm manage-customer-btn" data-uid="${QV.escapeHtml(c.id)}">Manage</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
 
+    customerSearch.addEventListener("input", renderCustomers);
+
+    document.getElementById("customersBody").addEventListener("click", (e) => {
+      const btn = e.target.closest(".manage-customer-btn");
+      if (!btn) return;
+      openManage(btn.dataset.uid);
+    });
+
+    /* ---------- Manage Modal ---------- */
+    function openManage(uid) {
+      const c = customers.find((x) => x.id === uid);
+      if (!c) return QV.toast("Customer not found.");
+
+      managingUid = uid;
+      mAmount.value = "";
+      manageModal.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+      populateManage(c);
+    }
+
+    function closeManage() {
+      managingUid = null;
+      manageModal.classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    function updateManageModal() {
+      const c = customers.find((x) => x.id === managingUid);
+      if (!c) return closeManage();
+      populateManage(c);
+    }
+
+    function populateManage(c) {
+      const currency = c.currency || "USD";
+
+      document.getElementById("mName").textContent = c.fullName || "Customer";
+      document.getElementById("mEmail").textContent = c.email || "";
+      document.getElementById("mMeta").textContent =
+        `Currency: ${currency} · Status: ${c.suspended ? "Suspended" : "Active"} · Joined: ${QV.fmtDate(c.createdAt)}`;
+
+      document.getElementById("mBalance").textContent = QV.fmtMoney(c.balance, currency);
+      document.getElementById("mProfit").textContent = QV.fmtMoney(c.profitReturn, currency);
+
+      const tp = QV.clampPercent(c.tradingProgress);
+      document.getElementById("mTpVal").textContent = tp + "%";
+      document.getElementById("mTpFill").style.width = tp + "%";
+
+      const ss = QV.clampPercent(c.signalStrength);
+      document.getElementById("mSsVal").textContent = ss + "%";
+      document.getElementById("mSsFill").style.width = ss + "%";
+
+      if (c.suspended === true) {
+        mSuspendBtn.textContent = "Activate Account";
+        mSuspendBtn.className = "btn btn-success";
+      } else {
+        mSuspendBtn.textContent = "Suspend Account";
+        mSuspendBtn.className = "btn btn-danger";
+      }
+    }
+
+    document.getElementById("mClose").addEventListener("click", closeManage);
+    manageModal.addEventListener("click", (e) => {
+      if (e.target === manageModal) closeManage();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !manageModal.classList.contains("hidden")) closeManage();
+    });
+
+    /* ---------- Adjust Funds ---------- */
+    document.querySelectorAll("[data-metric]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        if (!managingUid) return;
+        const amount = Number(mAmount.value);
+        if (!amount || amount <= 0) return QV.toast("Enter an amount first.");
+
+        const metric = btn.dataset.metric;
+        const sign = Number(btn.dataset.sign);
+        await adjustMetric(managingUid, metric, sign, amount);
+      });
+    });
+
+    async function adjustMetric(uid, field, sign, amount) {
+      const ref = QV.db.collection("users").doc(uid);
       try {
-        const cred = await auth.signInWithEmailAndPassword(email, password);
-        if (!cred.user.email || cred.user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
-          await auth.signOut();
-          return showError("Access denied. This account does not have administrator privileges.");
-        }
-
-        showSuccess("Administrator authenticated. Redirecting...");
-        setTimeout(() => { window.location.href = "admin.html"; }, 600);
-
+        await QV.db.runTransaction(async (tx) => {
+          const snap = await tx.get(ref);
+          if (!snap.exists) throw new Error("Customer not found.");
+          const data = snap.data();
+          const current = Number(data[field] || 0);
+          let next = current + sign * amount;
+          if (next < 0) next = 0;
+          tx.update(ref, { [field]: next });
+        });
+        QV.toast("Customer updated.");
       } catch (err) {
         console.error(err);
-        let msg = "Login failed. Check your admin credentials.";
-        if (err.code === "auth/wrong-password" || err.code === "auth/invalid-credential") {
-          msg = "Incorrect admin email or password.";
+        QV.toast(err.message || "Update failed.");
+      }
+    }
+
+    /* ---------- Adjust Progress / Signal ---------- */
+    document.getElementById("mTpMinus").addEventListener("click", () => adjustingPercent("tradingProgress", -5));
+    document.getElementById("mTpPlus").addEventListener("click", () => adjustingPercent("tradingProgress", 5));
+    document.getElementById("mSsMinus").addEventListener("click", () => adjustingPercent("signalStrength", -5));
+    document.getElementById("mSsPlus").addEventListener("click", () => adjustingPercent("signalStrength", 5));
+
+    async function adjustingPercent(field, delta) {
+      if (!managingUid) return;
+      const ref = QV.db.collection("users").doc(managingUid);
+      try {
+        await QV.db.runTransaction(async (tx) => {
+          const snap = await tx.get(ref);
+          if (!snap.exists) throw new Error("Customer not found.");
+          const current = Number(snap.data()[field] || 0);
+          const next = Math.max(0, Math.min(100, current + delta));
+          tx.update(ref, { [field]: next });
+        });
+        QV.toast("Updated.");
+      } catch (err) {
+        console.error(err);
+        QV.toast(err.message || "Update failed.");
+      }
+    }
+
+    /* ---------- Suspend / Activate ---------- */
+    mSuspendBtn.addEventListener("click", async () => {
+      if (!managingUid) return;
+      const ref = QV.db.collection("users").doc(managingUid);
+
+      try {
+        await QV.db.runTransaction(async (tx) => {
+          const snap = await tx.get(ref);
+          if (!snap.exists) throw new Error("Customer not found.");
+          const data = snap.data();
+          const next = !(data.suspended === true);
+
+          tx.update(ref, {
+            suspended: next,
+            notification: next
+              ? "Your account has been suspended by the administrator."
+              : "Your account has been reactivated.",
+            notificationType: next ? "danger" : "success"
+          });
+        });
+        QV.toast("Account status updated.");
+      } catch (err) {
+        console.error(err);
+        QV.toast(err.message || "Could not update account.");
+      }
+    });
+
+    /* ---------- Requests Render ---------- */
+    function renderDeposits() {
+      const box = document.getElementById("depositsList");
+      if (!deposits.length) {
+        box.innerHTML = `<div class="card"><p class="text-muted">No deposit requests yet.</p></div>`;
+        return;
+      }
+
+      box.innerHTML = deposits.map((r) => {
+        const pending = r.status === "pending";
+        const badge = r.status === "approved" ? "badge-approved"
+          : r.status === "rejected" ? "badge-rejected" : "badge-pending";
+        const statusLabel = r.status ? r.status.charAt(0).toUpperCase() + r.status.slice(1) : "Pending";
+
+        return `
+          <div class="request-card">
+            <div class="req-main">
+              <div>
+                <strong>${QV.escapeHtml(r.fullName || "Customer")}</strong>
+                <span class="text-muted" style="font-size:0.8rem;">${QV.escapeHtml(r.email || "")}</span>
+              </div>
+              <div style="font-size:1.05rem;font-weight:800;margin-top:4px;">
+                ${QV.fmtMoney(r.amount, r.currency)}
+              </div>
+              <div class="text-muted" style="font-size:0.8rem;">
+                Method: ${QV.escapeHtml(r.method || "Bitcoin")} · Ref: ${QV.escapeHtml(r.reference || "—")}
+              </div>
+              ${r.note ? `<div class="text-muted" style="font-size:0.8rem;">Note: ${QV.escapeHtml(r.note)}</div>` : ""}
+              <div class="text-muted" style="font-size:0.78rem;margin-top:4px;">
+                ${QV.fmtDate(r.createdAt)}
+              </div>
+            </div>
+            <div class="req-side">
+              <span class="badge ${badge}">${statusLabel}</span>
+              ${pending ? `
+                <div class="req-actions">
+                  <button class="btn btn-success btn-sm" data-req-type="deposit" data-req-id="${QV.escapeHtml(r.id)}" data-action="approve">Approve</button>
+                  <button class="btn btn-danger btn-sm" data-req-type="deposit" data-req-id="${QV.escapeHtml(r.id)}" data-action="reject">Reject</button>
+                </div>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderWithdrawals() {
+      const box = document.getElementById("withdrawalsList");
+      if (!withdrawals.length) {
+        box.innerHTML = `<div class="card"><p class="text-muted">No withdrawal requests yet.</p></div>`;
+        return;
+      }
+
+      const labelMap = {
+        bankName: "Bank Name",
+        accountName: "Account Name",
+        accountNumber: "Account Number",
+        walletAddress: "BTC Wallet",
+        paypalEmail: "PayPal Email"
+      };
+
+      box.innerHTML = withdrawals.map((r) => {
+        const pending = r.status === "pending";
+        const badge = r.status === "approved" ? "badge-approved"
+          : r.status === "rejected" ? "badge-rejected" : "badge-pending";
+        const statusLabel = r.status ? r.status.charAt(0).toUpperCase() + r.status.slice(1) : "Pending";
+        const details = r.details || {};
+        const detailHtml = Object.keys(details).map((k) => {
+          return `<div class="text-muted" style="font-size:0.8rem;">${QV.escapeHtml(labelMap[k] || k)}: ${QV.escapeHtml(details[k])}</div>`;
+        }).join("");
+
+        return `
+          <div class="request-card">
+            <div class="req-main">
+              <div>
+                <strong>${QV.escapeHtml(r.fullName || "Customer")}</strong>
+                <span class="text-muted" style="font-size:0.8rem;">${QV.escapeHtml(r.email || "")}</span>
+              </div>
+              <div style="font-size:1.05rem;font-weight:800;margin-top:4px;">
+                ${QV.fmtMoney(r.amount, r.currency)}
+              </div>
+              <div class="text-muted" style="font-size:0.8rem;">Method: ${QV.escapeHtml(r.method || "—")}</div>
+              ${r.withdrawalCode ? `<div style="font-size:0.78rem;margin-top:3px;color:var(--accent);font-family:monospace;font-weight:700;">Code: ${QV.escapeHtml(r.withdrawalCode)}</div>` : ""}
+              ${detailHtml}
+              <div class="text-muted" style="font-size:0.78rem;margin-top:4px;">
+                ${QV.fmtDate(r.createdAt)}
+              </div>
+            </div>
+            <div class="req-side">
+              <span class="badge ${badge}">${statusLabel}</span>
+              ${pending ? `
+                <div class="req-actions">
+                  <button class="btn btn-success btn-sm" data-req-type="withdraw" data-req-id="${QV.escapeHtml(r.id)}" data-action="approve">Approve</button>
+                  <button class="btn btn-danger btn-sm" data-req-type="withdraw" data-req-id="${QV.escapeHtml(r.id)}" data-action="reject">Reject</button>
+                </div>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    /* ---------- Process Requests ---------- */
+    document.getElementById("depositsList").addEventListener("click", handleRequestClick);
+    document.getElementById("withdrawalsList").addEventListener("click", handleRequestClick);
+
+    async function handleRequestClick(e) {
+      const btn = e.target.closest("button[data-req-id]");
+      if (!btn) return;
+
+      const type = btn.dataset.reqType;
+      const id = btn.dataset.reqId;
+      const approve = btn.dataset.action === "approve";
+      const original = btn.textContent;
+
+      btn.disabled = true;
+      btn.textContent = "Processing...";
+
+      try {
+        if (type === "deposit") {
+          await processDeposit(id, approve);
+          QV.toast(approve ? "Deposit approved." : "Deposit rejected.");
+        } else {
+          await processWithdrawal(id, approve);
+          QV.toast(approve ? "Withdrawal approved." : "Withdrawal rejected.");
         }
-        if (err.code === "auth/too-many-requests") {
-          msg = "Too many attempts. Please try again later.";
+      } catch (err) {
+        console.error(err);
+        QV.toast(err.message || "Could not process request.");
+        btn.disabled = false;
+        btn.textContent = original;
+      }
+    }
+
+    async function processDeposit(reqId, approve) {
+      const reqRef = QV.db.collection("depositRequests").doc(reqId);
+
+      await QV.db.runTransaction(async (tx) => {
+        const reqSnap = await tx.get(reqRef);
+        if (!reqSnap.exists) throw new Error("Request not found.");
+
+        const req = reqSnap.data();
+        if (req.status !== "pending") throw new Error("Request already processed.");
+
+        const userRef = QV.db.collection("users").doc(req.uid);
+        const userSnap = await tx.get(userRef);
+        if (!userSnap.exists) throw new Error("Customer not found.");
+
+        const user = userSnap.data();
+        const amount = Number(req.amount || 0);
+        const currency = req.currency || user.currency || "USD";
+
+        if (approve) {
+          const bal = Number(user.balance || 0);
+          const dep = Number(user.totalDeposit || 0);
+
+          tx.update(userRef, {
+            balance: bal + amount,
+            totalDeposit: dep + amount,
+            notification: `Deposit of ${QV.fmtMoney(amount, currency)} approved and credited to your balance.`,
+            notificationType: "success"
+          });
+          tx.update(reqRef, {
+            status: "approved",
+            processedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        } else {
+          tx.update(userRef, {
+            notification: `Deposit request of ${QV.fmtMoney(amount, currency)} was rejected.`,
+            notificationType: "danger"
+          });
+          tx.update(reqRef, {
+            status: "rejected",
+            processedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
         }
-        showError(msg);
+      });
+    }
+
+    async function processWithdrawal(reqId, approve) {
+      const reqRef = QV.db.collection("withdrawRequests").doc(reqId);
+
+      await QV.db.runTransaction(async (tx) => {
+        const reqSnap = await tx.get(reqRef);
+        if (!reqSnap.exists) throw new Error("Request not found.");
+
+        const req = reqSnap.data();
+        if (req.status !== "pending") throw new Error("Request already processed.");
+
+        const userRef = QV.db.collection("users").doc(req.uid);
+        const userSnap = await tx.get(userRef);
+        if (!userSnap.exists) throw new Error("Customer not found.");
+
+        const user = userSnap.data();
+        const amount = Number(req.amount || 0);
+        const currency = req.currency || user.currency || "USD";
+
+        if (approve) {
+          const bal = Number(user.balance || 0);
+          if (bal < amount) throw new Error("Customer has insufficient balance.");
+
+          const wd = Number(user.totalWithdrawal || 0);
+
+          tx.update(userRef, {
+            balance: bal - amount,
+            totalWithdrawal: wd + amount,
+            notification: `Withdrawal of ${QV.fmtMoney(amount, currency)} approved.`,
+            notificationType: "success"
+          });
+          tx.update(reqRef, {
+            status: "approved",
+            processedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+
+          // Mark the withdrawal code as used (single-use)
+          if (req.withdrawalCode) {
+            const codeRef = QV.db.collection("withdrawal_codes").doc(String(req.withdrawalCode).toUpperCase());
+            const codeSnap = await tx.get(codeRef);
+            if (codeSnap.exists) {
+              tx.update(codeRef, {
+                status: "used",
+                usedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                usedBy: req.uid || null,
+                usedByEmail: req.email || null,
+                usedForAmount: amount,
+                usedForRequestId: reqId
+              });
+            }
+          }
+        } else {
+          tx.update(userRef, {
+            notification: `Withdrawal request of ${QV.fmtMoney(amount, currency)} was rejected.`,
+            notificationType: "danger"
+          });
+          tx.update(reqRef, {
+            status: "rejected",
+            processedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        }
+      });
+    }
+
+    /* =========================================================
+       WITHDRAWAL CODES
+       ========================================================= */
+    let codesListenerStarted = false;
+
+    function startCodesListener() {
+      if (codesListenerStarted) return;
+      codesListenerStarted = true;
+      QV.db.collection("withdrawal_codes").onSnapshot((qs) => {
+        withdrawalCodes = [];
+        qs.forEach((doc) => withdrawalCodes.push(Object.assign({ id: doc.id }, doc.data())));
+        withdrawalCodes.sort((a, b) => {
+          const ta = a.createdAt && a.createdAt.toDate ? a.createdAt.toDate().getTime() : 0;
+          const tb = b.createdAt && b.createdAt.toDate ? b.createdAt.toDate().getTime() : 0;
+          return tb - ta;
+        });
+        renderCodes();
+      }, (err) => console.warn("withdrawal_codes listener error:", err));
+    }
+
+    function populateCodeAssignDropdown() {
+      const sel = document.getElementById("codeAssignEmail");
+      const currentVal = sel.value;
+      sel.innerHTML = `<option value="">Anyone (Any customer)</option>`;
+      customers.forEach((c) => {
+        if (!c.email) return;
+        const opt = document.createElement("option");
+        opt.value = c.email.toLowerCase();
+        opt.textContent = `${c.fullName || "Customer"} — ${c.email}`;
+        sel.appendChild(opt);
+      });
+      if (currentVal) sel.value = currentVal;
+    }
+
+    function generateRandomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let s = "QV-";
+      for (let i = 0; i < 8; i++) {
+        s += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return s;
+    }
+
+    document.getElementById("generateCodeBtn").addEventListener("click", () => {
+      document.getElementById("newCodeInput").value = generateRandomCode();
+    });
+
+    document.getElementById("createCodeBtn").addEventListener("click", async () => {
+      const input = document.getElementById("newCodeInput");
+      const assignSel = document.getElementById("codeAssignEmail");
+      const raw = (input.value || "").trim().toUpperCase();
+      const code = raw || generateRandomCode();
+
+      if (code.length < 4) return QV.toast("Code must be at least 4 characters.");
+
+      const assignedEmail = (assignSel.value || "").trim().toLowerCase();
+      const btn = document.getElementById("createCodeBtn");
+      btn.disabled = true;
+      btn.textContent = "Creating...";
+
+      try {
+        const codeRef = QV.db.collection("withdrawal_codes").doc(code);
+        const existing = await codeRef.get();
+        if (existing.exists) {
+          throw new Error("This code already exists. Use another code.");
+        }
+
+        await codeRef.set({
+          code: code,
+          status: "active",
+          assignedEmail: assignedEmail || "",
+          assignedUid: "",
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          createdBy: ADMIN_EMAIL_CHECK,
+          usedAt: null,
+          usedBy: null,
+          usedByEmail: null,
+          usedForAmount: null,
+          usedForRequestId: null
+        });
+
+        QV.toast(`Code ${code} created`);
+        input.value = "";
+        assignSel.value = "";
+      } catch (err) {
+        console.error(err);
+        QV.toast(err.message || "Could not create code.");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Sign In as Admin";
+        btn.textContent = "Create Code";
       }
+    });
+
+    function renderCodes() {
+      const box = document.getElementById("codesList");
+      if (!withdrawalCodes.length) {
+        box.innerHTML = `<div class="card"><p class="text-muted">No withdrawal codes yet.</p></div>`;
+        return;
+      }
+
+      box.innerHTML = withdrawalCodes.map((c) => {
+        const active = c.status === "active";
+        return `
+          <div class="code-card">
+            <div class="code-head">
+              <div class="code-value">${QV.escapeHtml(c.code || c.id)}</div>
+              <span class="badge ${active ? "badge-active" : "badge-suspended"}">${active ? "Active" : "Used"}</span>
+            </div>
+            <div class="code-meta">
+              Assigned: ${c.assignedEmail ? QV.escapeHtml(c.assignedEmail) : "Anyone"} · Created: ${QV.fmtDate(c.createdAt)}
+              ${!active ? `<br>Used by: ${QV.escapeHtml(c.usedByEmail || "—")} · Amount: ${QV.fmtMoney(c.usedForAmount || 0, "USD")} · ${QV.fmtDate(c.usedAt)}` : ""}
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+              <button class="btn btn-secondary btn-sm copy-code-btn" data-code="${QV.escapeHtml(c.code || c.id)}">Copy</button>
+              <button class="btn btn-danger btn-sm delete-code-btn" data-id="${QV.escapeHtml(c.id)}">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("codesList").addEventListener("click", async (e) => {
+      const copyBtn = e.target.closest(".copy-code-btn");
+      if (copyBtn) {
+        const code = copyBtn.dataset.code;
+        try {
+          await navigator.clipboard.writeText(code);
+          QV.toast("Code copied: " + code);
+        } catch (err) {
+          QV.toast("Copy failed — code: " + code);
+        }
+        return;
+      }
+
+      const delBtn = e.target.closest(".delete-code-btn");
+      if (delBtn) {
+        const id = delBtn.dataset.id;
+        if (!window.confirm("Delete withdrawal code " + id + "?")) return;
+        try {
+          await QV.db.collection("withdrawal_codes").doc(id).delete();
+          QV.toast("Code deleted.");
+        } catch (err) {
+          console.error(err);
+          QV.toast("Could not delete code.");
+        }
+      }
+    });
+
+    /* =========================================================
+       MARKETS — ADMIN PRICE CONTROL
+       ========================================================= */
+    const MARKET_ASSETS = [
+      { docId: "AAPL",  symbol: "AAPL",    name: "Apple Inc.",          type: "Stock",  defaultPrice: 228.40 },
+      { docId: "TSLA",  symbol: "TSLA",    name: "Tesla Inc.",          type: "Stock",  defaultPrice: 342.10 },
+      { docId: "MSFT",  symbol: "MSFT",    name: "Microsoft Corp.",     type: "Stock",  defaultPrice: 425.80 },
+      { docId: "NVDA",  symbol: "NVDA",    name: "NVIDIA Corp.",        type: "Stock",  defaultPrice: 138.60 },
+      { docId: "AMZN",  symbol: "AMZN",    name: "Amazon.com Inc.",     type: "Stock",  defaultPrice: 225.30 },
+      { docId: "GOOGL", symbol: "GOOGL",   name: "Alphabet Inc.",       type: "Stock",  defaultPrice: 191.20 },
+      { docId: "META",  symbol: "META",    name: "Meta Platforms Inc.", type: "Stock",  defaultPrice: 612.50 },
+      { docId: "BTC",   symbol: "BTC/USD", name: "Bitcoin",             type: "Crypto", defaultPrice: 67250 },
+      { docId: "ETH",   symbol: "ETH/USD", name: "Ethereum",            type: "Crypto", defaultPrice: 3450 },
+      { docId: "XRP",   symbol: "XRP/USD", name: "XRP",                 type: "Crypto", defaultPrice: 0.62 },
+      { docId: "LTC",   symbol: "LTC/USD", name: "Litecoin",            type: "Crypto", defaultPrice: 92.40 },
+      { docId: "SOL",   symbol: "SOL/USD", name: "Solana",              type: "Crypto", defaultPrice: 168.40 },
+      { docId: "BNB",   symbol: "BNB/USD", name: "BNB",                 type: "Crypto", defaultPrice: 594.20 },
+      { docId: "XAU",   symbol: "XAU/USD", name: "Gold Spot",           type: "Metal",  defaultPrice: 2650 }
+    ];
+
+    const savedPrices = {};
+    const pendingPriceEdits = {};
+    let marketsListenerStarted = false;
+
+    function startMarketsListener() {
+      if (marketsListenerStarted) return;
+      marketsListenerStarted = true;
+      QV.db.collection("stockPrices").onSnapshot((qs) => {
+        qs.forEach((doc) => {
+          const data = doc.data() || {};
+          savedPrices[doc.id] = {
+            price: Number(data.price || 0),
+            updatedAt: data.updatedAt || null
+          };
+        });
+        renderMarkets();
+      }, (err) => console.warn("stockPrices listener:", err));
+    }
+
+    function currentSavedPrice(docId) {
+      const a = MARKET_ASSETS.find((x) => x.docId === docId);
+      if (!a) return 0;
+      if (savedPrices[docId] && savedPrices[docId].price > 0) return savedPrices[docId].price;
+      return a.defaultPrice;
+    }
+
+    function renderMarkets() {
+      const box = document.getElementById("marketsList");
+      const q = (document.getElementById("marketSearch").value || "").trim().toLowerCase();
+
+      const list = MARKET_ASSETS.filter((a) => {
+        if (!q) return true;
+        return (a.symbol + " " + a.name + " " + a.type).toLowerCase().includes(q);
+      });
+
+      if (!list.length) {
+        box.innerHTML = `<div class="card"><p class="text-muted">No markets found.</p></div>`;
+        return;
+      }
+
+      box.innerHTML = list.map((a) => {
+        const saved = savedPrices[a.docId];
+        const price = currentSavedPrice(a.docId);
+        const isManual = !!saved;
+        const draft = pendingPriceEdits[a.docId] !== undefined ? pendingPriceEdits[a.docId] : price;
+
+        return `
+          <div class="market-card" data-docid="${a.docId}">
+            <div class="market-head">
+              <div>
+                <div class="market-title">${QV.escapeHtml(a.symbol)} · ${QV.escapeHtml(a.name)}</div>
+                <div class="market-sub">${QV.escapeHtml(a.type)}</div>
+              </div>
+              <span class="market-status ${isManual ? "manual" : "auto"}">${isManual ? "Manual Price" : "Auto (Drifting)"}</span>
+            </div>
+
+            <div class="market-controls">
+              <input
+                type="number"
+                class="market-input market-price-input"
+                data-docid="${a.docId}"
+                step="any"
+                min="0"
+                value="${draft}"
+                placeholder="New price"
+              />
+              <button class="btn btn-primary btn-sm market-save-btn" data-docid="${a.docId}">Save</button>
+              ${isManual ? `<button class="btn btn-secondary btn-sm market-reset-btn" data-docid="${a.docId}">Reset to Auto</button>` : ""}
+            </div>
+
+            <div class="market-quick-row">
+              <button class="quick-btn down quick-pct-btn" data-docid="${a.docId}" data-pct="-0.10">-10%</button>
+              <button class="quick-btn down quick-pct-btn" data-docid="${a.docId}" data-pct="-0.05">-5%</button>
+              <button class="quick-btn up quick-pct-btn" data-docid="${a.docId}" data-pct="0.05">+5%</button>
+              <button class="quick-btn up quick-pct-btn" data-docid="${a.docId}" data-pct="0.10">+10%</button>
+            </div>
+
+            <div class="market-meta">
+              Current saved: <strong>${fmtMarketPrice(price)}</strong>
+              ${isManual && saved.updatedAt ? ` · Updated ${QV.fmtDate(saved.updatedAt)}` : " · Using default simulation"}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function fmtMarketPrice(p) {
+      if (p < 1) return "$" + Number(p).toFixed(4);
+      return "$" + Number(p).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    document.getElementById("marketSearch").addEventListener("input", renderMarkets);
+
+    document.getElementById("marketsList").addEventListener("input", (e) => {
+      const input = e.target.closest(".market-price-input");
+      if (!input) return;
+      const val = Number(input.value);
+      if (!isNaN(val) && val > 0) {
+        pendingPriceEdits[input.dataset.docid] = val;
+      }
+    });
+
+    document.getElementById("marketsList").addEventListener("click", async (e) => {
+      const pctBtn = e.target.closest(".quick-pct-btn");
+      if (pctBtn) {
+        const docId = pctBtn.dataset.docid;
+        const pct = Number(pctBtn.dataset.pct);
+        const input = document.querySelector(`.market-price-input[data-docid="${docId}"]`);
+        if (!input) return;
+
+        const base = Number(input.value) || currentSavedPrice(docId);
+        const next = Math.max(0.0001, base * (1 + pct));
+        input.value = next.toFixed(next < 1 ? 6 : 2);
+        pendingPriceEdits[docId] = Number(input.value);
+        return;
+      }
+
+      const saveBtn = e.target.closest(".market-save-btn");
+      if (saveBtn) {
+        const docId = saveBtn.dataset.docid;
+        const input = document.querySelector(`.market-price-input[data-docid="${docId}"]`);
+        const val = Number(input ? input.value : 0);
+        if (!(val > 0)) return QV.toast("Enter a valid price first.");
+        openConfirmPrice(docId, val);
+        return;
+      }
+
+      const resetBtn = e.target.closest(".market-reset-btn");
+      if (resetBtn) {
+        const docId = resetBtn.dataset.docid;
+        const asset = MARKET_ASSETS.find((a) => a.docId === docId);
+        if (!asset) return;
+        if (!window.confirm(`Reset ${asset.symbol} back to automatic simulated price?`)) return;
+
+        try {
+          await QV.db.collection("stockPrices").doc(docId).delete();
+          delete savedPrices[docId];
+          delete pendingPriceEdits[docId];
+          QV.toast(`${asset.symbol} reset to Auto`);
+          renderMarkets();
+        } catch (err) {
+          console.error(err);
+          QV.toast("Could not reset price.");
+        }
+      }
+    });
+
+    /* ---------- Confirm Price Modal ---------- */
+    const confirmPriceModal = document.getElementById("confirmPriceModal");
+    let pendingPriceUpdate = null;
+
+    function openConfirmPrice(docId, price) {
+      const asset = MARKET_ASSETS.find((a) => a.docId === docId);
+      if (!asset) return;
+
+      pendingPriceUpdate = { docId, price };
+      document.getElementById("cpSummary").innerHTML =
+        `Set <strong style="color:var(--accent);">${QV.escapeHtml(asset.symbol)}</strong> to <strong style="color:var(--accent);">${fmtMarketPrice(price)}</strong>?<br><span class="text-muted" style="font-size:0.78rem;">Customers will see this price immediately.</span>`;
+
+      confirmPriceModal.classList.remove("hidden");
+    }
+
+    function closeConfirmPrice() {
+      confirmPriceModal.classList.add("hidden");
+      pendingPriceUpdate = null;
+    }
+
+    document.getElementById("cpClose").addEventListener("click", closeConfirmPrice);
+    document.getElementById("cpCancel").addEventListener("click", closeConfirmPrice);
+    confirmPriceModal.addEventListener("click", (e) => {
+      if (e.target === confirmPriceModal) closeConfirmPrice();
+    });
+
+    document.getElementById("cpConfirm").addEventListener("click", async () => {
+      if (!pendingPriceUpdate) return;
+      const { docId, price } = pendingPriceUpdate;
+      const asset = MARKET_ASSETS.find((a) => a.docId === docId);
+      const btn = document.getElementById("cpConfirm");
+
+      btn.disabled = true;
+      btn.textContent = "Updating...";
+
+      try {
+        await QV.db.collection("stockPrices").doc(docId).set({
+          symbol: asset.symbol,
+          name: asset.name,
+          type: asset.type,
+          price: price,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+
+        delete pendingPriceEdits[docId];
+        QV.toast(`${asset.symbol} price updated`);
+        closeConfirmPrice();
+        renderMarkets();
+      } catch (err) {
+        console.error(err);
+        QV.toast("Could not update price.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Confirm Update";
+      }
+    });
+
+    /* ---------- Update All ---------- */
+    document.getElementById("updateAllMarketsBtn").addEventListener("click", async () => {
+      const changes = [];
+      MARKET_ASSETS.forEach((a) => {
+        const input = document.querySelector(`.market-price-input[data-docid="${a.docId}"]`);
+        if (!input) return;
+        const val = Number(input.value);
+        if (!(val > 0)) return;
+        const current = currentSavedPrice(a.docId);
+        if (Math.abs(val - current) > 1e-9 || !savedPrices[a.docId]) {
+          changes.push({ docId: a.docId, price: val });
+        }
+      });
+
+      if (!changes.length) return QV.toast("No changes to update.");
+      if (!window.confirm(`Update prices for ${changes.length} market(s)?`)) return;
+
+      const btn = document.getElementById("updateAllMarketsBtn");
+      btn.disabled = true;
+      btn.textContent = "Updating...";
+
+      try {
+        const batch = QV.db.batch();
+        changes.forEach((c) => {
+          const asset = MARKET_ASSETS.find((a) => a.docId === c.docId);
+          const ref = QV.db.collection("stockPrices").doc(c.docId);
+          batch.set(ref, {
+            symbol: asset.symbol,
+            name: asset.name,
+            type: asset.type,
+            price: c.price,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+          delete pendingPriceEdits[c.docId];
+        });
+        await batch.commit();
+        QV.toast(`Updated ${changes.length} market(s)`);
+        renderMarkets();
+      } catch (err) {
+        console.error(err);
+        QV.toast("Could not update all markets.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Update All";
+      }
+    });
+
+    /* ---------- Tabs ---------- */
+    document.querySelectorAll(".admin-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".admin-tab").forEach((b) => {
+          b.classList.toggle("active", b === btn);
+        });
+        const tab = btn.dataset.tab;
+        document.querySelectorAll(".tab-panel").forEach((p) => {
+          p.classList.toggle("hidden", p.id !== "tab-" + tab);
+        });
+
+        if (tab === "markets") {
+          renderMarkets();
+          startMarketsListener();
+        }
+        if (tab === "codes") {
+          renderCodes();
+          startCodesListener();
+          populateCodeAssignDropdown();
+        }
+      });
     });
   </script>
 </body>
