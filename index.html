@@ -67,8 +67,110 @@
       margin-bottom: 24px; max-width: 520px;
     }
 
-    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
-    .hero-actions .btn { width: auto; min-width: 155px; }
+    /* ---------- PROFESSIONAL HERO BUTTONS ---------- */
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      align-items: center;
+    }
+
+    .hero-actions .btn {
+      position: relative;
+      width: auto;
+      min-width: 172px;
+      padding: 14px 22px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.1px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      overflow: hidden;
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+                  box-shadow 0.25s ease,
+                  background 0.25s ease,
+                  border-color 0.25s ease,
+                  color 0.25s ease;
+    }
+
+    .hero-actions .btn svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.22s ease;
+      flex: none;
+    }
+
+    .hero-actions .btn-primary {
+      background: linear-gradient(180deg, #E4FF3D 0%, #DBFF00 55%, #C2E600 100%);
+      color: #0B1F2F;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 10px 26px -8px rgba(219, 255, 0, 0.55),
+                  0 1px 0 rgba(255, 255, 255, 0.45) inset;
+    }
+
+    .hero-actions .btn-primary::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,0.45) 50%, transparent 75%);
+      transform: translateX(-120%);
+      transition: transform 0.55s ease;
+      pointer-events: none;
+    }
+
+    .hero-actions .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px -8px rgba(219, 255, 0, 0.7),
+                  0 1px 0 rgba(255, 255, 255, 0.55) inset;
+      background: linear-gradient(180deg, #EAFF5C 0%, #E0FF1A 55%, #C8EC00 100%);
+    }
+
+    .hero-actions .btn-primary:hover::before {
+      transform: translateX(120%);
+    }
+
+    .hero-actions .btn-primary:hover svg {
+      transform: translateX(3px);
+    }
+
+    .hero-actions .btn-primary:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .hero-actions .btn-secondary {
+      background: rgba(22, 53, 76, 0.88);
+      color: var(--soft-white);
+      border: 1px solid rgba(241, 250, 252, 0.16);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28),
+                  0 1px 0 rgba(255, 255, 255, 0.08) inset;
+      backdrop-filter: blur(8px);
+    }
+
+    .hero-actions .btn-secondary:hover {
+      transform: translateY(-2px);
+      background: rgba(28, 66, 94, 0.98);
+      border-color: rgba(219, 255, 0, 0.55);
+      color: var(--accent);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.36),
+                  0 0 0 1px rgba(219, 255, 0, 0.15);
+    }
+
+    .hero-actions .btn-secondary:hover svg {
+      transform: translateX(3px);
+    }
+
+    .hero-actions .btn-secondary:active {
+      transform: translateY(0) scale(0.98);
+    }
 
     .hero-trust {
       display: flex; flex-wrap: wrap; gap: 12px 18px;
@@ -210,32 +312,6 @@
     .foot-links { display: flex; justify-content: center; gap: 18px; margin-bottom: 12px; flex-wrap: wrap; }
     .foot-links a { color: var(--text-muted); transition: color 0.2s; font-size: 0.84rem; }
     .foot-links a:hover { color: var(--accent); }
-
-    .testimonial-toast {
-      position: fixed; left: 18px; bottom: 18px; width: 340px;
-      max-width: calc(100vw - 36px);
-      background: #16354C; border: 1px solid rgba(219, 255, 0, 0.28);
-      border-radius: 16px; padding: 14px 15px; display: flex; gap: 12px;
-      z-index: 1600; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
-      opacity: 0; transform: translateY(18px); pointer-events: none;
-      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .testimonial-toast.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
-    .tt-avatar {
-      width: 38px; height: 38px; border-radius: 50%;
-      background: var(--accent); color: var(--accent-ink);
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 0.9rem; flex: none;
-    }
-    .tt-body { min-width: 0; flex: 1; }
-    .tt-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 2px; }
-    .tt-name { font-size: 0.82rem; font-weight: 800; color: var(--soft-white); }
-    .tt-stars { color: var(--accent); font-size: 0.68rem; letter-spacing: 1px; white-space: nowrap; }
-    .tt-loc { font-size: 0.66rem; color: var(--text-muted); font-weight: 600; margin-bottom: 5px; }
-    .tt-quote { font-size: 0.78rem; color: #C9DCE8; line-height: 1.45; }
-    @media (max-width: 480px) {
-      .testimonial-toast { left: 12px; right: 12px; bottom: 12px; width: auto; max-width: none; }
-    }
   </style>
 </head>
 <body>
@@ -286,7 +362,7 @@
       </div>
 
       <a href="admin-login.html" class="drawer-link" style="justify-content:center;margin-top:8px;color:var(--text-muted);font-size:0.8rem;">
-        Admin Portal
+        
       </a>
     </div>
   </aside>
@@ -302,8 +378,14 @@
         </p>
 
         <div class="hero-actions">
-          <a href="signup.html" class="btn btn-primary">Open an Account</a>
-          <a href="#how" class="btn btn-secondary">How It Works</a>
+          <a href="signup.html" class="btn btn-primary">
+            Open an Account
+            <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+          <a href="login.html" class="btn btn-secondary">
+            <svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            Login
+          </a>
         </div>
 
         <div class="hero-trust">
@@ -439,23 +521,11 @@
         <a href="#how">How it works</a>
         <a href="login.html">Login</a>
         <a href="signup.html">Sign Up</a>
-        <a href="admin-login.html">Admin Portal</a>
+        <a href="admin-login.html"></a>
       </div>
       <p>© <span id="year"></span> QuantumVest. Simulated trading platform. All rights reserved.</p>
     </div>
   </footer>
-
-  <div class="testimonial-toast" id="testimonialToast" aria-live="polite">
-    <div class="tt-avatar" id="ttAvatar">M</div>
-    <div class="tt-body">
-      <div class="tt-top">
-        <span class="tt-name" id="ttName">Michael R.</span>
-        <span class="tt-stars">★★★★★</span>
-      </div>
-      <div class="tt-loc" id="ttLoc">Austin, Texas</div>
-      <div class="tt-quote" id="ttQuote">The mobile dashboard is clean and fast. I can track my portfolio and trade in seconds.</div>
-    </div>
-  </div>
 
   <script>
     document.getElementById("year").textContent = new Date().getFullYear();
@@ -566,43 +636,10 @@
       drawHeroChart();
     }
 
-    const TESTIMONIALS = [
-      { name: "Michael R.", loc: "Austin, Texas", quote: "The mobile dashboard is clean and fast. I can track my portfolio and place trades in seconds." },
-      { name: "Sarah M.", loc: "New York, New York", quote: "Funding and withdrawals are straightforward. The interface feels like a real brokerage." },
-      { name: "James K.", loc: "Chicago, Illinois", quote: "The charts are smooth and easy to read on my phone. Exactly what I needed." },
-      { name: "Emily T.", loc: "Los Angeles, California", quote: "I love the multi-currency setup. Everything is clear, professional and easy to navigate." },
-      { name: "Daniel P.", loc: "Miami, Florida", quote: "Clean design, live market updates, and simple navigation. Great experience so far." }
-    ];
-
-    const toastEl = document.getElementById("testimonialToast");
-    const ttAvatar = document.getElementById("ttAvatar");
-    const ttName = document.getElementById("ttName");
-    const ttLoc = document.getElementById("ttLoc");
-    const ttQuote = document.getElementById("ttQuote");
-
-    let testimonialIndex = 0;
-    let toastHideTimer = null;
-
-    function showTestimonial() {
-      const t = TESTIMONIALS[testimonialIndex];
-      testimonialIndex = (testimonialIndex + 1) % TESTIMONIALS.length;
-
-      ttAvatar.textContent = t.name.charAt(0).toUpperCase();
-      ttName.textContent = t.name;
-      ttLoc.textContent = t.loc;
-      ttQuote.textContent = t.quote;
-
-      toastEl.classList.add("show");
-      clearTimeout(toastHideTimer);
-      toastHideTimer = setTimeout(() => toastEl.classList.remove("show"), 5600);
-    }
-
     initHeroCandles();
     setTimeout(drawHeroChart, 60);
     window.addEventListener("resize", drawHeroChart);
     setInterval(tickHeroChart, 1200);
-    setTimeout(showTestimonial, 2500);
-    setInterval(showTestimonial, 8000);
   </script>
 </body>
 </html>
