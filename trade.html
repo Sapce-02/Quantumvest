@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Trade — QuantumVest</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
   <style>
     .progress-fill { padding-left: 0; }
@@ -18,25 +18,18 @@
       border: 1px solid rgba(255, 255, 255, 0.05);
       box-shadow: var(--shadow-card);
     }
-
     .tp-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 10px; margin-bottom: 12px;
     }
-
     .tp-title-row { display: flex; align-items: center; gap: 8px; }
     .tp-title { font-size: 1rem; font-weight: 800; color: var(--soft-white); }
     .tp-sub { font-size: 0.72rem; color: var(--text-muted); font-weight: 500; margin-top: 2px; }
-
     .tp-live {
       font-size: 0.65rem; color: var(--accent); font-weight: 700;
       background: rgba(219, 255, 0, 0.12);
       padding: 3px 8px; border-radius: 20px;
-      display: inline-flex; align-items: center; gap: 5px;
-      letter-spacing: 0.5px;
+      display: inline-flex; align-items: center; gap: 5px; letter-spacing: 0.5px;
     }
     .tp-live::before {
       content: ''; width: 5px; height: 5px; border-radius: 50%;
@@ -55,7 +48,6 @@
       padding-bottom: 2px; scrollbar-width: none;
     }
     .tv-timeframes::-webkit-scrollbar { display: none; }
-
     .tv-tf-btn {
       flex: 0 0 auto; background: rgba(241, 250, 252, 0.06);
       border: 1px solid transparent; color: var(--text-muted);
@@ -88,13 +80,11 @@
       margin-bottom: 14px; scrollbar-width: none;
     }
     .asset-tabs::-webkit-scrollbar { display: none; }
-
     .asset-tab {
       flex: 0 0 auto; background: #0B1F2F; border: 1px solid var(--border-color);
       color: var(--text-muted); padding: 7px 13px; border-radius: 20px;
       font-size: 0.78rem; font-weight: 700; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 7px;
-      transition: all 0.15s;
+      display: inline-flex; align-items: center; gap: 7px; transition: all 0.15s;
     }
     .asset-tab:hover { border-color: rgba(219, 255, 0, 0.4); color: var(--soft-white); }
     .asset-tab.active {
@@ -102,7 +92,6 @@
       background: rgba(219, 255, 0, 0.12);
       color: var(--accent);
     }
-
     .asset-tab .tab-glyph {
       width: 18px; height: 18px; border-radius: 50%;
       display: inline-flex; align-items: center; justify-content: center;
@@ -113,8 +102,7 @@
       width: 100%; background: var(--bg-input);
       border: 1px solid var(--border-color); border-radius: 10px;
       padding: 14px 16px; color: var(--soft-white);
-      font-size: 1rem; font-weight: 700; outline: none;
-      transition: border-color 0.2s;
+      font-size: 1rem; font-weight: 700; outline: none; transition: border-color 0.2s;
     }
     .trade-amount:focus { border-color: var(--accent); }
     .trade-amount::placeholder { color: #6F8A9B; font-weight: 500; }
@@ -130,8 +118,7 @@
     .percent-btn {
       flex: 1; background: #0B1F2F; border: 1px solid var(--border-color);
       color: var(--text-muted); padding: 9px 6px; border-radius: 10px;
-      font-size: 0.78rem; font-weight: 700; cursor: pointer;
-      transition: all 0.15s;
+      font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: all 0.15s;
     }
     .percent-btn:hover { border-color: rgba(219, 255, 0, 0.4); color: var(--soft-white); }
     .percent-btn.active {
@@ -151,8 +138,7 @@
     .duration-btn {
       background: #0B1F2F; border: 1px solid var(--border-color);
       color: var(--text-muted); padding: 9px 14px; border-radius: 10px;
-      font-size: 0.78rem; font-weight: 700; cursor: pointer;
-      transition: all 0.15s;
+      font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: all 0.15s;
     }
     .duration-btn:hover { border-color: rgba(219, 255, 0, 0.4); color: var(--soft-white); }
     .duration-btn.active {
@@ -224,13 +210,13 @@
       border: 1px dashed var(--border-color);
     }
 
-    .log-list { background: var(--bg-card); border-radius: var(--radius-md); padding: 4px 14px; }
     .log-item {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 11px 0; border-bottom: 1px solid var(--border-color);
-      font-size: 0.8rem; gap: 10px;
+      padding: 11px 14px; border-bottom: 1px solid var(--border-color);
+      font-size: 0.8rem; gap: 10px; background: var(--bg-card);
     }
-    .log-item:last-child { border-bottom: none; }
+    .log-item:first-child { border-top-left-radius: var(--radius-md); border-top-right-radius: var(--radius-md); }
+    .log-item:last-child { border-bottom: none; border-bottom-left-radius: var(--radius-md); border-bottom-right-radius: var(--radius-md); }
     .log-item .l-what { color: var(--soft-white); flex: 1; min-width: 0; }
     .log-item .l-when { color: var(--text-muted); white-space: nowrap; font-size: 0.72rem; }
 
@@ -271,17 +257,14 @@
     .mc-row:last-child { border-bottom: none; }
     .mc-row .s-lbl { color: var(--text-muted); }
     .mc-row .s-val { font-weight: 700; color: var(--soft-white); text-align: right; }
-    .mc-row.total {
-      border-top: 1px solid var(--border-color); margin-top: 6px; padding-top: 14px;
-    }
+    .mc-row.total { border-top: 1px solid var(--border-color); margin-top: 6px; padding-top: 14px; }
     .mc-row.total .s-lbl { color: var(--soft-white); font-weight: 700; }
     .mc-row.total .s-val { color: var(--accent); font-size: 1.2rem; font-weight: 800; }
 
     .mc-actions { display: flex; gap: 10px; margin-top: 6px; }
     .mc-btn {
       flex: 1; padding: 13px; border-radius: 10px; font-weight: 700;
-      font-size: 0.88rem; cursor: pointer; border: 1px solid transparent;
-      transition: all 0.18s;
+      font-size: 0.88rem; cursor: pointer; border: 1px solid transparent; transition: all 0.18s;
     }
     .mc-btn.ghost { background: transparent; border-color: var(--border-color); color: var(--text-muted); }
     .mc-btn.ghost:hover { color: var(--soft-white); border-color: var(--soft-white); }
@@ -352,6 +335,10 @@
     <a href="trade.html" class="drawer-link active">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 12 7 8 12 13 17 9 21 12"/><line x1="3" y1="20" x2="21" y2="20"/></svg>
       Trade
+    </a>
+    <a href="investments.html" class="drawer-link">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><polyline points="7 14 12 9 16 12 21 6"/></svg>
+      Investment Plans
     </a>
     <a href="deposit.html" class="drawer-link">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
@@ -559,7 +546,6 @@
     const db = firebase.firestore();
     const ADMIN_EMAIL = "ghhtbv33@gmail.com";
 
-    /* ---------- Drawer + Logout ---------- */
     const drawer = document.getElementById("drawer");
     const drawerOverlay = document.getElementById("drawerOverlay");
     function openDrawer() { drawer.classList.add("open"); drawerOverlay.classList.add("open"); }
@@ -591,7 +577,6 @@
       setTimeout(() => flashEl.classList.remove("show"), 1700);
     }
 
-    /* ---------- Helpers ---------- */
     function getCurrency() { return (currentUserData && currentUserData.currency) ? currentUserData.currency : "USD"; }
 
     function formatMoney(value) {
@@ -631,7 +616,6 @@
       return `${sec}s left`;
     }
 
-    /* ---------- Assets ---------- */
     const ASSETS = [
       { sym: "BTC",   name: "Bitcoin",          label: "Crypto",   price: 67250,  vol: 0.0028, color: "#F7931A", glyph: "₿" },
       { sym: "ETH",   name: "Ethereum",         label: "Crypto",   price: 3450,   vol: 0.0034, color: "#627EEA", glyph: "♦" },
@@ -679,10 +663,14 @@
     let unsubPrices = null;
     let priceListenerStarted = false;
     let openTrades = [];
-    let lastBalance = null;
-    let activeChartSym = "BTC";
 
-    /* ---------- Auth ---------- */
+    let activeChartSym = "BTC";
+    let activeTF = "15m";
+    let candles = [];
+    let tickCount = 0;
+    let pointerX = null;
+    let pointerY = null;
+
     auth.onAuthStateChanged((user) => {
       if (!user) { window.location.href = "login.html"; return; }
       if (user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
@@ -756,10 +744,7 @@
           }
         });
 
-        if (activeChanged) {
-          loadChart(activeChartSym, activeTF);
-        }
-
+        if (activeChanged) loadChart(activeChartSym, activeTF);
         if (openTrades.length) renderOpenTrades();
         updateAvailableAndButtons();
       }, (err) => console.warn("stockPrices listener error:", err));
@@ -774,18 +759,10 @@
 
       document.getElementById("balanceCurrency").textContent = getCurrency();
       document.getElementById("availBalance").textContent = formatMoney(currentUserData.balance || 0);
-      renderBalance();
+      document.getElementById("mainBalance").textContent = formatMoney(currentUserData.balance || 0);
       updateAvailableAndButtons();
     }
 
-    function renderBalance() {
-      const el = document.getElementById("mainBalance");
-      const newVal = Number(currentUserData.balance || 0);
-      el.textContent = formatMoney(newVal);
-      lastBalance = newVal;
-    }
-
-    /* ---------- Asset Tabs ---------- */
     function renderAssetTabs() {
       const el = document.getElementById("assetTabs");
       el.innerHTML = ASSETS.map((a) => {
@@ -807,21 +784,12 @@
       updateAvailableAndButtons();
     });
 
-    /* =========================================================
-       REALISTIC CANDLESTICK CHART
-       ========================================================= */
     const canvas = document.getElementById("priceChart");
     const ctx = canvas.getContext("2d");
     const wrap = document.getElementById("tvCanvasWrap");
 
     const TF_SECONDS = { "1m": 60, "5m": 300, "15m": 900, "1H": 3600, "4H": 14400, "1D": 86400 };
     const TF_MULT = { "1m": 0.55, "5m": 0.85, "15m": 1.1, "1H": 1.5, "4H": 2.1, "1D": 3.0 };
-
-    let activeTF = "15m";
-    let candles = [];
-    let tickCount = 0;
-    let pointerX = null;
-    let pointerY = null;
 
     function randn() {
       let u = 0, v = 0;
@@ -857,16 +825,12 @@
 
         arr.push({
           time: t * 1000,
-          open,
-          high: Math.max(high, 0.0001),
-          low: Math.max(low, 0.0001),
-          close,
-          volume
+          open, high: Math.max(high, 0.0001),
+          low: Math.max(low, 0.0001), close, volume
         });
         price = close;
       }
 
-      // Scale so the latest candle closes exactly at the admin / center price
       if (arr.length) {
         const lastClose = arr[arr.length - 1].close || 1;
         const factor = center / lastClose;
@@ -1113,7 +1077,6 @@
       });
     });
 
-    /* ---------- Trade Input ---------- */
     const tradeAmountEl = document.getElementById("tradeAmount");
     const percentBtns = document.querySelectorAll("#percentBtns .percent-btn");
     const durationBtns = document.querySelectorAll("#durationBtns .duration-btn");
@@ -1166,7 +1129,6 @@
       sellBtn.disabled = !valid;
     }
 
-    /* ---------- Confirm Modal ---------- */
     const ctModal = document.getElementById("confirmTradeModal");
     let pendingTrade = null;
 
@@ -1266,7 +1228,6 @@
       }
     });
 
-    /* ---------- Open Trades ---------- */
     function renderOpenTrades() {
       const wrapEl = document.getElementById("openTrades");
       if (!openTrades.length) {
@@ -1317,7 +1278,6 @@
       });
     }
 
-    /* ---------- Trade Resolution ---------- */
     async function checkTradeClose() {
       if (!openTrades.length) return;
       const now = Date.now();
@@ -1372,7 +1332,6 @@
       }
     }
 
-    /* ---------- Activity Log ---------- */
     let hasLog = false;
     function pushLog(text) {
       const box = document.getElementById("activityLog");
@@ -1390,9 +1349,7 @@
       while (box.children.length > 8) box.removeChild(box.lastChild);
     }
 
-    /* ---------- Live Tick ---------- */
     function tickPrices() {
-      // Update non-active assets toward admin/default center
       ASSETS.forEach((a) => {
         if (a.sym === activeChartSym) return;
         const m = market[a.sym];
@@ -1401,7 +1358,6 @@
         m.price = Math.max(0.0001, m.price + (target - m.price) * 0.12 + noise);
       });
 
-      // Update active candle toward admin/default center
       if (candles.length) {
         const a = ASSETS.find((x) => x.sym === activeChartSym);
         const m = market[activeChartSym];
@@ -1425,11 +1381,8 @@
           const tf = TF_SECONDS[activeTF] || 900;
           candles.push({
             time: last.time + tf * 1000,
-            open: last.close,
-            high: last.close,
-            low: last.close,
-            close: last.close,
-            volume: 60 + Math.random() * 200
+            open: last.close, high: last.close, low: last.close,
+            close: last.close, volume: 60 + Math.random() * 200
           });
           if (candles.length > 62) candles.shift();
         }
@@ -1442,9 +1395,9 @@
       updateAvailableAndButtons();
     }
 
-    /* ---------- Init ---------- */
     renderAssetTabs();
     loadChart("BTC", "15m");
+    updateAvailableAndButtons();
     window.addEventListener("resize", () => drawRealChart());
 
     setInterval(tickPrices, 1100);
